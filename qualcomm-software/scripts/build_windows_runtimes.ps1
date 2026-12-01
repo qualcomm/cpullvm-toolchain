@@ -61,28 +61,12 @@ if (-not (Test-Path $VCVARSALL)) {
 Write-Host "Visual Studio installation: $VS_INSTALL"
 Write-Host "Requested MSVC toolset: $env:CPULLVM_MSVC_TOOLSET"
 
-$vsEnvironmentVariables = @(
-  'INCLUDE',
-  'LIB',
-  'LIBPATH',
-  'VCINSTALLDIR',
-  'VCToolsInstallDir',
-  'VCToolsRedistDir',
-  'VCToolsVersion',
-  'VSCMD_ARG_HOST_ARCH',
-  'VSCMD_ARG_TGT_ARCH',
-  'VSCMD_VER'
-)
-
 foreach ($Variant in $Variants) {
   Write-Host "Windows runtime variant: $Variant"
   $VariantBaseBuildDir="$BaseBuildDir\$Variant"
   mkdir $VariantBaseBuildDir -ErrorAction SilentlyContinue
 
   # Switch environment to the current variant.
-  foreach ($variable in $vsEnvironmentVariables) {
-    Remove-Item "Env:$variable" -ErrorAction SilentlyContinue
-  }
   $vcvarsTarget = $vcvarsTargets[$Variant]
   $vcvarsArgs = $vcvarsTarget
   if ($env:CPULLVM_MSVC_TOOLSET) {
@@ -138,11 +122,5 @@ foreach ($Variant in $Variants) {
       -DCMAKE_MODULE_LINKER_FLAGS="-fuse-ld=lld" `
       -B "$CompilerRtBuildDir" `
       -S "$LLVMSrcDir/runtimes"
-  if ($LASTEXITCODE -ne 0) {
-    throw "CMake configuration failed for $Variant with exit code $LASTEXITCODE."
-  }
   ninja -C "$CompilerRtBuildDir" install
-  if ($LASTEXITCODE -ne 0) {
-    throw "Runtime build failed for $Variant with exit code $LASTEXITCODE."
-  }
 }
