@@ -83,9 +83,6 @@ foreach ($Variant in $Variants) {
   }
   Write-Host "Initializing Visual Studio environment: $vcvarsArgs"
   $vcvarsEnvironment = cmd /c "call `"$VCVARSALL`" $vcvarsArgs && set"
-  if ($LASTEXITCODE -ne 0) {
-    throw "vcvarsall.bat failed for $Variant with exit code $LASTEXITCODE."
-  }
   $vcvarsEnvironment | ForEach-Object {
     if ($_ -match '^(.*?)=(.*)$') {
       [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
