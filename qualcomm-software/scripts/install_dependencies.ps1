@@ -31,6 +31,7 @@ if ($env:PROCESSOR_ARCHITECTURE -eq 'AMD64') {
       '--add', 'Microsoft.VisualStudio.Component.VC.14.51.MFC',
       '--quiet', '--norestart'
     ) -Wait -PassThru
+    # VS setup returns 3010 when installation succeeds but requests a reboot.
     if ($installation.ExitCode -notin @(0, 3010)) {
       throw "Installing MSVC $msvcToolset failed with exit code $($installation.ExitCode)."
     }
