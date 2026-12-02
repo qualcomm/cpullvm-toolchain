@@ -16,12 +16,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [23.1.1]
 ### Added
 - Added two new Xqci variants with exception and RTTI support enabled (riscv32ima_xqci_ilp32_exn_rtti_nopic and riscv32ima_zinx_xqci_ilp32_exn_rtti_nopic)
+- Added a new armv7a soft-float variant built with `-mfpu=none` and without unaligned accesses (armv7a_soft_nofp_aligned)
 - Enabled libxml2 support for lldb on Windows hosts
 
 ### Changed
-- Advanced ELD 23.x_lto_linker_scripts to commit 83d521b to include the following changes:
+- Advanced ELD 23.x_lto_linker_scripts to commit e852210 to include the following changes:
   - 30386e4 - 23.x_lto_linker_scripts: Fix LW.dll packaging when LLVM_DISTRIBUTION_COMPONENTS is used on Windows
   - 83d521b - [RISCV] Avoid tbljal relaxation with zero code-size benefit
+  - e852210 - Remove tar ... -C <dir> usage from tests enabled for Windows
 
 ### Fixed
 - Prevent crash in Xqci custom implementations of strcpy in picolibc when provided an aligned source and unaligned destination

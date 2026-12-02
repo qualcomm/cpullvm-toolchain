@@ -43,6 +43,10 @@ if ($env:PROCESSOR_ARCHITECTURE -eq 'AMD64') {
     "CPULLVM_MSVC_TOOLSET=$msvcToolset" >> $env:GITHUB_ENV
   }
 }
+#Requires -Version 7.4
+
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
 
 # Used by lldb
 choco install swig
