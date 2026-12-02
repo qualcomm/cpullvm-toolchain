@@ -43,6 +43,7 @@ cmake ..\qualcomm-software `
   -GNinja `
   -DFETCHCONTENT_QUIET=OFF `
   -DENABLE_QEMU_TESTING=OFF `
+  -DLLVM_TOOLCHAIN_LIBRARY_VARIANTS=riscv32imac_ilp32 `
   @extraCmakeArgs
 
 ninja package-llvm-toolchain

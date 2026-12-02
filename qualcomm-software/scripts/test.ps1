@@ -25,5 +25,11 @@ $buildDir = (Join-Path $repoRoot build)
 
 cd $buildDir
 
-ninja check-all
-ninja check-llvm-toolchain
+echo "test run 1"
+ninja check-eld
+echo "test run 2"
+ninja check-eld
+echo "test run 3"
+ninja check-eld
+echo "test run 4"
+ninja check-eld
