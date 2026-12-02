@@ -1,13 +1,15 @@
 name: Windows Arm64 Drive Diagnostics
 
 on:
-  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
 
 jobs:
   drives:
+    if: github.head_ref == 'windows-arm64-drive-diagnostics-main'
     runs-on: windows-11-arm
     steps:
       - name: Report drive mappings
