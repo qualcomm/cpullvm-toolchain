@@ -81,6 +81,11 @@
             "flags": "--target=armv7-unknown-none-eabi -mfpu=neon -munaligned-access -fmultilib-flag=threads"
         },
         {
+            "variant": "armv7a_soft_neon_aligned_nothreads",
+            "json": "armv7a_soft_neon_aligned_nothreads.json",
+            "flags": "--target=armv7-unknown-none-eabi -mfpu=neon -fmultilib-flag=no-threads"
+        },
+        {
             "variant": "armv7a_soft_nofp",
             "json": "armv7a_soft_nofp.json",
             "flags": "--target=armv7-unknown-none-eabi -mfpu=none -munaligned-access -fmultilib-flag=threads"
@@ -89,6 +94,11 @@
             "variant": "armv7a_soft_nofp_aligned",
             "json": "armv7a_soft_nofp_aligned.json",
             "flags": "--target=armv7-unknown-none-eabi -mfpu=none -mno-unaligned-access -fmultilib-flag=threads"
+        },
+        {
+            "variant": "armv7a_soft_nofp_aligned_nothreads",
+            "json": "armv7a_soft_nofp_aligned_nothreads.json",
+            "flags": "--target=armv7-unknown-none-eabi -mfpu=none -fmultilib-flag=no-threads"
         },
         {
             "variant": "armv7a_hard_vfpv3",

@@ -7,6 +7,18 @@
 # CHECK-ARMV7: arm-none-eabi/armv7a_soft_neon{{$}}
 # CHECK-ARMV7-EMPTY:
 
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mfpu=neon -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -marm -mfpu=neon -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mthumb -mfpu=neon -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mfpu=neon -munaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -marm -mfpu=neon -munaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mthumb -mfpu=neon -munaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mfpu=neon -mno-unaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -marm -mfpu=neon -mno-unaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mthumb -mfpu=neon -mno-unaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-ALIGNED-NOTHREADS
+# CHECK-ARMV7-ALIGNED-NOTHREADS: arm-none-eabi/armv7a_soft_neon_aligned_nothreads{{$}}
+# CHECK-ARMV7-ALIGNED-NOTHREADS-EMPTY:
+
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mfpu=none -mhwdiv=none | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mfpu=none -mhwdiv=none -munaligned-access | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -marm -mfpu=none -mhwdiv=none | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP
@@ -17,8 +29,15 @@
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mfpu=none -mhwdiv=none -mno-unaligned-access | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP-ALIGNED
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -marm -mfpu=none -mhwdiv=none -mno-unaligned-access | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP-ALIGNED
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mthumb -mfpu=none -mhwdiv=none -mno-unaligned-access | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP-ALIGNED
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mthumb -mfpu=none -mhwdiv=none -mno-unaligned-access -fmultilib-flag=threads | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP-ALIGNED
 # CHECK-ARMV7-NOFP-ALIGNED: arm-none-eabi/armv7a_soft_nofp_aligned{{$}}
 # CHECK-ARMV7-NOFP-ALIGNED-EMPTY:
+
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mfpu=none -mhwdiv=none -mno-unaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -marm -mfpu=none -mhwdiv=none -mno-unaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mthumb -mfpu=none -mhwdiv=none -mno-unaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-NOFP-ALIGNED-NOTHREADS
+# CHECK-ARMV7-NOFP-ALIGNED-NOTHREADS: arm-none-eabi/armv7a_soft_nofp_aligned_nothreads{{$}}
+# CHECK-ARMV7-NOFP-ALIGNED-NOTHREADS-EMPTY:
 
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=hard -mfpu=vfpv3 | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=hard -marm -mfpu=vfpv3 | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3
@@ -28,5 +47,4 @@
 # CHECK-ARMV7-HARD-VFPV3-EMPTY:
 
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mthumb -mfpu=neon -mno-unaligned-access 2>&1 | FileCheck %s --check-prefix=NOT-FOUND
-# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mthumb -mfpu=neon -fmultilib-flag=no-threads 2>&1 | FileCheck %s --check-prefix=NOT-FOUND
 # NOT-FOUND: warning: no multilib found matching flags
