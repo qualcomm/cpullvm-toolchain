@@ -318,8 +318,10 @@ def main():
             variants=[
                 "armv8_soft_neon",
                 "armv7a_soft_neon",
+                "armv7a_soft_neon_aligned_nothreads",
                 "armv7a_soft_nofp",
                 "armv7a_soft_nofp_aligned",
+                "armv7a_soft_nofp_aligned_nothreads",
                 "armv7a_hard_vfpv3",
                 "armv7m_soft_nofp",
                 "armv7m_soft_nofp_nopic",
@@ -364,8 +366,10 @@ def main():
             variants=[
                 "armv8_soft_neon",
                 "armv7a_soft_neon",
+                "armv7a_soft_neon_aligned_nothreads",
                 "armv7a_soft_nofp",
                 "armv7a_soft_nofp_aligned",
+                "armv7a_soft_nofp_aligned_nothreads",
                 "armv7a_hard_vfpv3",
                 "armv7m_soft_nofp",
                 "armv7m_soft_nofp_nopic",
