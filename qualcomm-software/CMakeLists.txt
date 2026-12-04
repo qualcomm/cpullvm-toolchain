@@ -253,19 +253,57 @@ set(LLVM_BUILD_RUNTIME OFF CACHE BOOL "")
 set(LIBCLANG_BUILD_STATIC ON CACHE BOOL "")
 set(LLVM_POLLY_LINK_INTO_TOOLS ON CACHE BOOL "")
 set(CLANG_DEFAULT_LINKER lld CACHE STRING "")
+
+# Enable python support for LLDB
 set(LLDB_ENABLE_PYTHON ON CACHE BOOL "")
-if (NOT CMAKE_HOST_WIN32)
+set(LLDB_ENABLE_SWIG ON CACHE BOOL "")
+
+# Force-enable libxml2 for XML parsing on all hosts.
+set(LLVM_ENABLE_LIBXML2 FORCE_ON CACHE STRING "")
+set(LLDB_ENABLE_LIBXML2 ON CACHE STRING "")
+
+if (CMAKE_HOST_WIN32)
+  # libedit doesn't exist on Windows. See
+  # https://discourse.llvm.org/t/rfc-switching-from-libedit-to-replxx-in-lldb/90720
+  set(LLVM_ENABLE_LIBEDIT OFF CACHE STRING "")
+  set(LLDB_ENABLE_LIBEDIT OFF CACHE STRING "")
+
+  # Curses doesn't exist on Windows
+  set(LLDB_ENABLE_CURSES OFF CACHE STRING "")
+
+  # FIXME: Figure out how to build/install zlib for compressed debug info
+  set(LLVM_ENABLE_ZLIB OFF CACHE STRING "")
+else ()
   # Allow using any version of Python at runtime.  We don't need to set this
   # on Windows because it uses a different mechanism to allow different
   # Python versions.
   set(LLDB_ENABLE_DYNAMIC_SCRIPTINTERPRETERS ON CACHE BOOL "")
+  # FIXME: this can be removed once https://github.com/llvm/llvm-project/issues/222116
+  # is resolved.
   list(APPEND LLVM_DISTRIBUTION_COMPONENTS lldbPluginScriptInterpreterPython)
 
   # Force-enable LIBEDIT for both lldb and clang utilities. (Note "force-on"
   # is spelled differently for LLVM vs. LLDB.)
   set(LLVM_ENABLE_LIBEDIT FORCE_ON CACHE STRING "")
   set(LLDB_ENABLE_LIBEDIT ON CACHE STRING "")
+
+  # Force-enable curses for consistency. Used by LLDB terminal UI; not sure if
+  # this is something anyone actually uses.
+  set(LLDB_ENABLE_CURSES ON CACHE STRING "")
+
+  # Force-enable zlib for compressed debug info
+  set(LLVM_ENABLE_ZLIB FORCE_ON CACHE STRING "")
 endif()
+
+# FIXME: Figure out how to build/install zstd/lzma for compressed debug info
+set(LLVM_ENABLE_ZSTD OFF CACHE STRING "")
+set(LLVM_ENABLE_LZMA OFF CACHE STRING "")
+
+# Misc dependencies we don't need; force off for consistency.
+set(LLDB_ENABLE_TREESITTER OFF CACHE STRING "")
+set(LLDB_ENABLE_LUA OFF CACHE STRING "")
+set(LLVM_ENABLE_Z3_SOLVER OFF CACHE STRING "")
+set(LLVM_ENABLE_BINDINGS OFF CACHE BOOL "")
 # Explicitly enable limited API. This overrides the default on Windows, and
 # it ensures we don't accidentally break anything on Linux.
 set(LLDB_EMBED_PYTHON_HOME OFF CACHE BOOL "")
@@ -771,7 +809,7 @@ if(ENABLE_WINDOWS_LIBRARIES)
         DEPENDS ${lib_tool_dependencies}
         CONFIGURE_COMMAND ""
         BUILD_COMMAND
-            powershell -ExecutionPolicy Bypass -File "<SOURCE_DIR>/build_windows_runtimes.ps1"
+            pwsh -ExecutionPolicy Bypass -File "<SOURCE_DIR>/build_windows_runtimes.ps1"
                 -ToolsPath ${CMAKE_CURRENT_BINARY_DIR}/llvm/bin
                 -BaseBuildDir <BINARY_DIR>
                 -BaseInstallDir <INSTALL_DIR>
@@ -781,7 +819,6 @@ if(ENABLE_WINDOWS_LIBRARIES)
         USES_TERMINAL_BUILD TRUE
         USES_TERMINAL_INSTALL TRUE
         STEP_TARGETS build install
-        LOG_BUILD TRUE
         BUILD_ALWAYS TRUE
     )
 
@@ -843,16 +880,19 @@ install(
 )
 
 if(LLVM_TOOLCHAIN_C_LIBRARY STREQUAL picolibc)
-    string(APPEND LIBC_LICENSE_FILES " - Picolibc: third-party-licenses/COPYING.NEWLIB, third-party-licenses/COPYING.picolibc\n")
+    string(APPEND THIRD_PARTY_LICENSE_SUMMARY " - Picolibc: third-party-licenses/COPYING.NEWLIB, third-party-licenses/COPYING.picolibc\n")
 endif()
 if(LLVM_TOOLCHAIN_C_LIBRARY STREQUAL picolibc-v1812)
-    string(APPEND LIBC_LICENSE_FILES " - Picolibc: third-party-licenses/COPYING.picolibc\n")
+    string(APPEND THIRD_PARTY_LICENSE_SUMMARY " - Picolibc: third-party-licenses/COPYING.picolibc\n")
 endif()
 if(LLVM_TOOLCHAIN_C_LIBRARY STREQUAL musl-embedded OR ENABLE_LINUX_LIBRARIES)
-    string(APPEND LIBC_LICENSE_FILES " - musl-embedded: third-party-licenses/musl-embedded-COPYRIGHT.txt\n")
+    string(APPEND THIRD_PARTY_LICENSE_SUMMARY " - musl-embedded: third-party-licenses/musl-embedded-COPYRIGHT.txt\n")
     if(ENABLE_LINUX_LIBRARIES)
-        string(APPEND LIBC_LICENSE_FILES " - musl: third-party-licenses/musl-COPYRIGHT.txt\n")
+        string(APPEND THIRD_PARTY_LICENSE_SUMMARY " - musl: third-party-licenses/musl-COPYRIGHT.txt\n")
     endif()
+endif()
+if(CMAKE_HOST_WIN32)
+    string(APPEND THIRD_PARTY_LICENSE_SUMMARY " - libxml2: third-party-licenses/libxml2-Copyright.txt\n")
 endif()
 configure_file(cmake/THIRD-PARTY-LICENSES.txt.in THIRD-PARTY-LICENSES.txt @ONLY)
 
@@ -915,6 +955,10 @@ if(ENABLE_LINUX_LIBRARIES)
         list(APPEND third_party_license_files
              ${musl-embedded_SOURCE_DIR}/COPYRIGHT musl-embedded-COPYRIGHT.txt)
     endif()
+endif()
+if(CMAKE_HOST_WIN32)
+    list(APPEND third_party_license_files
+        ${CMAKE_BINARY_DIR}/libxml2-build/install/Copyright libxml2-Copyright.txt)
 endif()
 
 while(third_party_license_files)
