@@ -25,11 +25,4 @@ $buildDir = (Join-Path $repoRoot build)
 
 cd $buildDir
 
-echo "test run 1"
-ninja check-eld
-echo "test run 2"
-ninja check-eld
-echo "test run 3"
-ninja check-eld
-echo "test run 4"
-ninja check-eld
+ninja check-all

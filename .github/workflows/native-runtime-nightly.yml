@@ -44,6 +44,24 @@ jobs:
             target_os: Windows-AArch64
             runner: windows-11-arm
 
+          - build_script: build.ps1
+            test_script: test.ps1
+            install_script: install_dependencies.ps1
+            target_os: Windows-AArch64
+            runner: windows-11-arm
+
+          - build_script: build.ps1
+            test_script: test.ps1
+            install_script: install_dependencies.ps1
+            target_os: Windows-AArch64
+            runner: windows-11-arm
+
+          - build_script: build.ps1
+            test_script: test.ps1
+            install_script: install_dependencies.ps1
+            target_os: Windows-AArch64
+            runner: windows-11-arm
+
     steps:
       # Not setting these can cause lit test failures on Windows machines when
       # files with ex: different line endings are compared.
