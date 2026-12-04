@@ -149,6 +149,9 @@ jobs:
 
       - name: Build
         run: ./qualcomm-software/scripts/${{ matrix.build_script }}
+        env:
+          # Keep the full Windows test suite below the hosted runner's six-hour limit.
+          EXTRA_CMAKE_ARGS: ${{ matrix.target_os == 'Windows-x86_64' && format('{0} -DLLVM_LIT_ARGS=-j8', env.EXTRA_CMAKE_ARGS) || env.EXTRA_CMAKE_ARGS }}
 
       - name: Upload built packages
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
