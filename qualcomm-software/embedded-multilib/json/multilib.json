@@ -19,6 +19,12 @@
             "libraries_supported": "picolibc"
         },
         {
+            "variant": "aarch64a_aligned_nothreads",
+            "json": "aarch64a_aligned_nothreads.json",
+            "flags": "--target=aarch64-unknown-none-elf -fmultilib-flag=no-threads",
+            "libraries_supported": "picolibc"
+        },
+        {
             "variant": "aarch64a_pacret",
             "json": "aarch64a_pacret.json",
             "flags": "--target=aarch64-unknown-none-elf -march=armv8.3-a -mbranch-protection=pac-ret+leaf -munaligned-access"
@@ -53,6 +59,12 @@
             "libraries_supported": "musl-embedded"
         },
         {
+            "variant": "aarch64a_pacret_bkey_bti_aligned_nothreads",
+            "json": "aarch64a_pacret_bkey_bti_aligned_nothreads.json",
+            "flags": "--target=aarch64-unknown-none-elf -march=armv8.5-a -mbranch-protection=pac-ret+leaf+b-key+bti -fmultilib-flag=no-threads",
+            "libraries_supported": "picolibc"
+        },
+        {
             "variant": "aarch64a_soft_nofp_tlsie",
             "json": "aarch64a_soft_nofp_tlsie.json",
             "flags": "--target=aarch64-unknown-none-elf -march=armvX+nofp -march=armvX+nosimd -mabi=aapcs-soft -munaligned-access",
@@ -62,6 +74,12 @@
             "variant": "aarch64a_soft_nofp_aligned_tlsie",
             "json": "aarch64a_soft_nofp_aligned_tlsie.json",
             "flags": "--target=aarch64-unknown-none-elf -march=armvX+nofp -march=armvX+nosimd -mabi=aapcs-soft -mno-unaligned-access",
+            "libraries_supported": "picolibc"
+        },
+        {
+            "variant": "aarch64a_soft_nofp_aligned_nothreads",
+            "json": "aarch64a_soft_nofp_aligned_nothreads.json",
+            "flags": "--target=aarch64-unknown-none-elf -march=armvX+nofp -march=armvX+nosimd -mabi=aapcs-soft -fmultilib-flag=no-threads",
             "libraries_supported": "picolibc"
         },
         {
@@ -75,6 +93,12 @@
             "flags": "--target=aarch64-unknown-none-elf -march=armv8.5-a -march=armvX+nofp -march=armvX+nosimd -mbranch-protection=pac-ret+leaf+bti -mabi=aapcs-soft -mno-unaligned-access"
         },
         {
+            "variant": "aarch64a_soft_nofp_pacret_bti_aligned_nothreads",
+            "json": "aarch64a_soft_nofp_pacret_bti_aligned_nothreads.json",
+            "flags": "--target=aarch64-unknown-none-elf -march=armv8.5-a -march=armvX+nofp -march=armvX+nosimd -mbranch-protection=pac-ret+leaf+bti -mabi=aapcs-soft -fmultilib-flag=no-threads",
+            "libraries_supported": "picolibc"
+        },
+        {
             "variant": "aarch64a_soft_nofp_pacret_bkey_bti",
             "json": "aarch64a_soft_nofp_pacret_bkey_bti.json",
             "flags": "--target=aarch64-unknown-none-elf -march=armv8.5-a -march=armvX+nofp -march=armvX+nosimd -mbranch-protection=pac-ret+leaf+b-key+bti -mabi=aapcs-soft -munaligned-access"
@@ -85,6 +109,12 @@
             "flags": "--target=armv7-unknown-none-eabi -mfpu=neon -munaligned-access"
         },
         {
+            "variant": "armv7a_soft_neon_aligned_nothreads",
+            "json": "armv7a_soft_neon_aligned_nothreads.json",
+            "flags": "--target=armv7-unknown-none-eabi -mfpu=neon -fmultilib-flag=no-threads",
+            "libraries_supported": "picolibc"
+        },
+        {
             "variant": "armv7a_soft_nofp",
             "json": "armv7a_soft_nofp.json",
             "flags": "--target=armv7-unknown-none-eabi -mfpu=none -munaligned-access"
@@ -93,6 +123,12 @@
             "variant": "armv7a_soft_nofp_aligned",
             "json": "armv7a_soft_nofp_aligned.json",
             "flags": "--target=armv7-unknown-none-eabi -mfpu=none -mno-unaligned-access",
+            "libraries_supported": "picolibc"
+        },
+        {
+            "variant": "armv7a_soft_nofp_aligned_nothreads",
+            "json": "armv7a_soft_nofp_aligned_nothreads.json",
+            "flags": "--target=armv7-unknown-none-eabi -mfpu=none -fmultilib-flag=no-threads",
             "libraries_supported": "picolibc"
         },
         {
