@@ -111,7 +111,8 @@
         {
             "variant": "armv7a_soft_neon_aligned_nothreads",
             "json": "armv7a_soft_neon_aligned_nothreads.json",
-            "flags": "--target=armv7-unknown-none-eabi -mfpu=neon -fmultilib-flag=no-threads"
+            "flags": "--target=armv7-unknown-none-eabi -mfpu=neon -fmultilib-flag=no-threads",
+            "libraries_supported": "picolibc"
         },
         {
             "variant": "armv7a_soft_nofp",
@@ -127,7 +128,8 @@
         {
             "variant": "armv7a_soft_nofp_aligned_nothreads",
             "json": "armv7a_soft_nofp_aligned_nothreads.json",
-            "flags": "--target=armv7-unknown-none-eabi -mfpu=none -fmultilib-flag=no-threads"
+            "flags": "--target=armv7-unknown-none-eabi -mfpu=none -fmultilib-flag=no-threads",
+            "libraries_supported": "picolibc"
         },
         {
             "variant": "armv7a_hard_vfpv3",
