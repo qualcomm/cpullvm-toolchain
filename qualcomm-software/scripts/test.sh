@@ -25,3 +25,6 @@ ninja check-all
 ninja check-llvm-toolchain
 ninja check-cxxabi
 ninja check-unwind
+
+# DNM, run the libc++ tests for the new variant
+ninja check-cxx-armv7a_hard_vfpv3_aligned_nothreads
