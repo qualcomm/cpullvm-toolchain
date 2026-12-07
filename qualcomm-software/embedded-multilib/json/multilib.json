@@ -106,6 +106,11 @@
             "flags": "--target=armv7-unknown-none-eabihf -mfpu=vfpv3 -munaligned-access -fmultilib-flag=threads"
         },
         {
+            "variant": "armv7a_hard_vfpv3_aligned_nothreads",
+            "json": "armv7a_hard_vfpv3_aligned_nothreads.json",
+            "flags": "--target=armv7-unknown-none-eabihf -mfpu=vfpv3 -fmultilib-flag=no-threads"
+        },
+        {
             "variant": "armv8_soft_neon",
             "json": "armv8_soft_neon.json",
             "flags": "--target=armv8a-unknown-none-eabi -mfpu=neon-fp-armv8 -munaligned-access -fmultilib-flag=threads"

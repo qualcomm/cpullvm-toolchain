@@ -46,5 +46,15 @@
 # CHECK-ARMV7-HARD-VFPV3: arm-none-eabi/armv7a_hard_vfpv3{{$}}
 # CHECK-ARMV7-HARD-VFPV3-EMPTY:
 
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=hard -mfpu=vfpv3 -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=hard -marm -mfpu=vfpv3 -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=hard -mthumb -mfpu=vfpv3 -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=hard -mfpu=neon -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=hard -mfpu=neon -munaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=hard -mfpu=neon -mno-unaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3-ALIGNED-NOTHREADS
+# CHECK-ARMV7-HARD-VFPV3-ALIGNED-NOTHREADS: arm-none-eabi/armv7a_hard_vfpv3_aligned_nothreads{{$}}
+# CHECK-ARMV7-HARD-VFPV3-ALIGNED-NOTHREADS-EMPTY:
+
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=softfp -mthumb -mfpu=neon -mno-unaligned-access 2>&1 | FileCheck %s --check-prefix=NOT-FOUND
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv7a -mfloat-abi=hard -mfpu=neon -mno-unaligned-access 2>&1 | FileCheck %s --check-prefix=NOT-FOUND
 # NOT-FOUND: warning: no multilib found matching flags
