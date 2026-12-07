@@ -2,6 +2,11 @@
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mfloat-abi=softfp -mthumb -mfpu=neon-fp-armv8 | FileCheck %s --check-prefix=CHECK-ARMV8-SOFT-NEON
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mfloat-abi=softfp -marm -mfpu=neon-fp-armv8 | FileCheck %s --check-prefix=CHECK-ARMV8-SOFT-NEON
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mfloat-abi=softfp -mthumb -mfpu=neon-fp-armv8 -munaligned-access | FileCheck %s --check-prefix=CHECK-ARMV8-SOFT-NEON
+## In principle this should match armv7a_soft_neon_aligned_nothreads but we didn't strictly enforce
+## threads/no-threads in the 23.x release and didn't have an appropriate variant at the time if we
+## did. We do now have an appropriate variant, but in the release just maintain the old behavior
+## (tested here). Mainline has already been fixed/avoids this scenario.
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mfloat-abi=softfp -mthumb -mfpu=neon-fp-armv8 -munaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV8-SOFT-NEON
 # CHECK-ARMV8-SOFT-NEON: arm-none-eabi/armv8_soft_neon{{$}}
 # CHECK-ARMV8-SOFT-NEON-EMPTY:
 
