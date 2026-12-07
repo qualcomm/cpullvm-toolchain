@@ -51,6 +51,9 @@ $PSNativeCommandUseErrorActionPreference = $true
 # Used by lldb
 choco install swig
 
+# Used by package tests
+choco install make
+
 # Install pyyaml
 pip install pyyaml
 
