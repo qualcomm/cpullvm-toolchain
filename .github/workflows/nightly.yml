@@ -86,7 +86,7 @@ jobs:
 
   build-and-test:
     if: github.repository == 'qualcomm/cpullvm-toolchain'
-    name: ${{ matrix.build_script }} on ${{ matrix.target_os }}
+    name: ${{ matrix.build_script }} on ${{ matrix.target_os }}${{ matrix.test_name && format(' ({0})', matrix.test_name) || '' }}
     needs: build-and-test-Linux-x86
     runs-on: ${{ matrix.runner }}
 
@@ -99,24 +99,86 @@ jobs:
             install_script: install_dependencies.sh
             target_os: Linux-AArch64
             runner: ubuntu-24.04-arm
+            upload_packages: true
 
           - build_script: build_picolibc-v1812_overlay.sh
             test_script: test_picolibc-v1812_overlay.sh
             install_script: install_dependencies_x86.sh
             target_os: Linux-x86_64
             runner: cpullvm-ubuntu24-x86_64
+            upload_packages: true
+
+          # The full Windows x86 check-all target exceeds the hosted runner's
+          # six-hour limit. Run its component suites independently instead.
+          - build_script: build_copy_runtimes.ps1
+            test_script: test.ps1
+            install_script: install_dependencies.ps1
+            target_os: Windows-x86_64
+            runner: windows-2025
+            test_name: LLVM
+            test_target: check-llvm
+            upload_packages: true
 
           - build_script: build_copy_runtimes.ps1
             test_script: test.ps1
             install_script: install_dependencies.ps1
             target_os: Windows-x86_64
             runner: windows-2025
+            test_name: Clang
+            test_target: check-clang
+            upload_packages: false
+
+          - build_script: build_copy_runtimes.ps1
+            test_script: test.ps1
+            install_script: install_dependencies.ps1
+            target_os: Windows-x86_64
+            runner: windows-2025
+            test_name: LLD
+            test_target: check-lld
+            upload_packages: false
+
+          - build_script: build_copy_runtimes.ps1
+            test_script: test.ps1
+            install_script: install_dependencies.ps1
+            target_os: Windows-x86_64
+            runner: windows-2025
+            test_name: Polly
+            test_target: check-polly
+            upload_packages: false
+
+          - build_script: build_copy_runtimes.ps1
+            test_script: test.ps1
+            install_script: install_dependencies.ps1
+            target_os: Windows-x86_64
+            runner: windows-2025
+            test_name: Clang tools
+            test_target: check-clang-tools
+            upload_packages: false
+
+          - build_script: build_copy_runtimes.ps1
+            test_script: test.ps1
+            install_script: install_dependencies.ps1
+            target_os: Windows-x86_64
+            runner: windows-2025
+            test_name: ELD
+            test_target: check-eld
+            upload_packages: false
+
+          - build_script: build_copy_runtimes.ps1
+            test_script: test.ps1
+            install_script: install_dependencies.ps1
+            target_os: Windows-x86_64
+            runner: windows-2025
+            test_name: CPULLVM
+            test_target: check-llvm-toolchain
+            upload_packages: false
 
           - build_script: build_copy_runtimes.ps1
             test_script: test.ps1
             install_script: install_dependencies.ps1
             target_os: Windows-AArch64
             runner: windows-11-arm
+            upload_packages: true
 
     steps:
       # Not setting these can cause lit test failures on Windows machines when
@@ -149,13 +211,10 @@ jobs:
 
       - name: Build
         run: ./qualcomm-software/scripts/${{ matrix.build_script }}
-        env:
-          # Keep the full Windows test suite below the hosted runner's six-hour limit.
-          EXTRA_CMAKE_ARGS: ${{ matrix.target_os == 'Windows-x86_64' && format('{0} -DLLVM_LIT_ARGS=-j8', env.EXTRA_CMAKE_ARGS) || env.EXTRA_CMAKE_ARGS }}
 
       - name: Upload built packages
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        if: success()
+        if: success() && matrix.upload_packages
         with:
           name: cpullvm-packages-${{ matrix.build_script }}-${{ matrix.target_os }}
           path: |
@@ -164,6 +223,10 @@ jobs:
             !build/cpullvm-*-Linux-x86_64*.tar.xz
           retention-days: 7
 
+      - name: Install lit timeout support
+        if: runner.os == 'Windows'
+        run: python3 -m pip install --disable-pip-version-check psutil
+
       - name: Test
         if: matrix.test_script != ''
-        run: ./qualcomm-software/scripts/${{ matrix.test_script }}
+        run: ./qualcomm-software/scripts/${{ matrix.test_script }} ${{ matrix.test_target }}

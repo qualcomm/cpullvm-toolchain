@@ -12,6 +12,10 @@
 # successful build of the toolchain exists in the 'build' directory inside the
 # repository tree.
 
+param(
+  [string[]] $TestTargets = @('check-all', 'check-llvm-toolchain', 'check-package-llvm-toolchain')
+)
+
 $ErrorActionPreference = 'Stop'
 
 . "$PSScriptRoot\init_win_env.ps1"
@@ -22,6 +26,9 @@ $buildDir = (Join-Path $repoRoot build)
 
 cd $buildDir
 
-ninja check-all
-ninja check-llvm-toolchain
-ninja check-package-llvm-toolchain
+foreach ($TestTarget in $TestTargets) {
+  ninja $TestTarget
+  if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+  }
+}
