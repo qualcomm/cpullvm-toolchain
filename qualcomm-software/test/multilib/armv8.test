@@ -14,9 +14,20 @@
 # CHECK-ARMV7-SOFT-NOFP: arm-none-eabi/armv7a_soft_nofp{{$}}
 # CHECK-ARMV7-SOFT-NOFP-EMPTY:
 
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mthumb -mfloat-abi=softfp -mfpu=none -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-SOFT-NOFP-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mthumb -mfloat-abi=softfp -mfpu=none -munaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-SOFT-NOFP-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mthumb -mfloat-abi=softfp -mfpu=none -mno-unaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-SOFT-NOFP-ALIGNED-NOTHREADS
+# CHECK-ARMV7-SOFT-NOFP-ALIGNED-NOTHREADS: arm-none-eabi/armv7a_soft_nofp_aligned_nothreads{{$}}
+# CHECK-ARMV7-SOFT-NOFP-ALIGNED-NOTHREADS-EMPTY:
+
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mthumb -mfloat-abi=softfp -mfpu=neon | FileCheck %s --check-prefix=CHECK-ARMV7-SOFT-NEON
 # CHECK-ARMV7-SOFT-NEON: arm-none-eabi/armv7a_soft_neon{{$}}
 # CHECK-ARMV7-SOFT-NEON-EMPTY:
+
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mthumb -mfloat-abi=softfp -mfpu=neon -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-SOFT-NEON-ALIGNED-NOTHREADS
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mfloat-abi=softfp -mthumb -mfpu=neon-fp-armv8 -mno-unaligned-access -fmultilib-flag=no-threads | FileCheck %s --check-prefix=CHECK-ARMV7-SOFT-NEON-ALIGNED-NOTHREADS
+# CHECK-ARMV7-SOFT-NEON-ALIGNED-NOTHREADS: arm-none-eabi/armv7a_soft_neon_aligned_nothreads{{$}}
+# CHECK-ARMV7-SOFT-NEON-ALIGNED-NOTHREADS-EMPTY:
 
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mthumb -mfloat-abi=hard -mfpu=vfpv3 | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3
 # RUN: %clang_with_libc_cfg -print-multi-directory --target=arm-none-eabi -march=armv8a -mfloat-abi=hard -mfpu=neon | FileCheck %s --check-prefix=CHECK-ARMV7-HARD-VFPV3
