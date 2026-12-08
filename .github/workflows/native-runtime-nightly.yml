@@ -13,6 +13,7 @@
 # validate these configurations and test them automatically.
 # Currently this workflow encompasses building runtimes as part of the toolchain
 # natively on non-x86_64 Linux targets.
+# Keep this workflow in the libxml2 static-build change for PR verification.
 
 name: Native Runtime Nightly Build and Test
 
