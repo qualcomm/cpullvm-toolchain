@@ -16,8 +16,6 @@
 #
 # Other build configurations such as building the runtimes on non-Linux
 # x86_64 platforms are built and tested separately.
-#
-# asdsadsad
 
 name: Nightly Build and Test
 

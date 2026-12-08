@@ -12,7 +12,7 @@
 # It is intended to be triggered as part of a **nightly build** to
 # validate these configurations and test them automatically.
 # Currently this workflow encompasses building runtimes as part of the toolchain
-# natively on non-x86_64 Linux targets.
+# natively on non-x86_64 Linux targets.aa
 
 name: Native Runtime Nightly Build and Test
 
