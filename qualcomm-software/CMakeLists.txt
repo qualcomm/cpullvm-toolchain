@@ -248,6 +248,7 @@ set(LLVM_TOOLCHAIN_DISTRIBUTION_COMPONENTS
     CACHE STRING "Components defined by this CMakeLists that should be
 installed by the install-llvm-toolchain target"
 )
+set(CMAKE_DISABLE_PRECOMPILE_HEADERS ON  CACHE BOOL "")
 set(LLVM_ENABLE_PROJECTS clang;lld;polly;clang-tools-extra;lldb CACHE STRING "")
 set(LLVM_TARGETS_TO_BUILD AArch64;ARM;RISCV;X86 CACHE STRING "")
 # There's test failures when enabling x86 support and testing on native
