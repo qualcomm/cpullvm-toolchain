@@ -542,6 +542,8 @@ include(CPack)
 
 # Ensure LLVM tool symlinks are installed.
 list(APPEND CMAKE_MODULE_PATH ${llvmproject_src_dir}/llvm/cmake/modules)
+llvm_install_symlink(LLVM llvm-dlltool llvm-ar ALWAYS_GENERATE)
+llvm_install_symlink(LLVM llvm-lib llvm-ar ALWAYS_GENERATE)
 llvm_install_symlink(LLVM llvm-ranlib llvm-ar ALWAYS_GENERATE)
 llvm_install_symlink(LLVM llvm-readelf llvm-readobj ALWAYS_GENERATE)
 llvm_install_symlink(LLVM llvm-strip llvm-objcopy ALWAYS_GENERATE)
