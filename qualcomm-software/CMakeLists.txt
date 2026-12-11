@@ -318,11 +318,13 @@ set(LLVM_ENABLE_BINDINGS OFF CACHE BOOL "")
 # it ensures we don't accidentally break anything on Linux.
 set(LLDB_EMBED_PYTHON_HOME OFF CACHE BOOL "")
 set(LLDB_ENABLE_PYTHON_LIMITED_API ON CACHE BOOL "")
-# LLDB tests don't work on x86 because clang defaults to AArch64 target triple.
-# See https://github.com/llvm/llvm-project/issues/203090 .  Using a clang
-# wrapper works around a few of the failures; we don't have any good workaround
-# for the rest.
-set(LLDB_INCLUDE_TESTS OFF CACHE BOOL "")
+
+# Disable tests on Windows for now, until we can investigate more.
+if (CMAKE_HOST_WIN32)
+  set(LLDB_INCLUDE_TESTS OFF CACHE BOOL "")
+else()
+  set(LLDB_INCLUDE_TESTS ON CACHE BOOL "")
+endif()
 
 # Default to a release build
 # (CMAKE_BUILD_TYPE is a special CMake variable so if you want to set
