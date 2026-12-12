@@ -909,7 +909,6 @@ set(libc_names_to_process ${LLVM_TOOLCHAIN_C_LIBRARY})
 if(ENABLE_LINUX_LIBRARIES)
     list(APPEND libc_names_to_process musl)
 endif()
-
 foreach(clib_name IN LISTS libc_names_to_process)
     get_libc_license_display_name(${clib_name} display_name)
     get_libc_license_files(${clib_name} license_file_list)
@@ -919,9 +918,12 @@ foreach(clib_name IN LISTS libc_names_to_process)
         list(APPEND license_paths "third-party-licenses/${dest_file}")
     endwhile()
     list(JOIN license_paths ", " license_paths_str)
-    string(APPEND LIBC_LICENSE_FILES " - ${display_name}: ${license_paths_str}\n")
+    string(APPEND THIRD_PARTY_LICENSE_SUMMARY " - ${display_name}: ${license_paths_str}\n")
 endforeach()
 
+if(CMAKE_HOST_WIN32)
+    string(APPEND THIRD_PARTY_LICENSE_SUMMARY " - libxml2: third-party-licenses/libxml2-Copyright.txt\n")
+endif()
 configure_file(cmake/THIRD-PARTY-LICENSES.txt.in THIRD-PARTY-LICENSES.txt @ONLY)
 
 if(NOT LLVM_TOOLCHAIN_LIBRARY_OVERLAY_INSTALL)
@@ -959,6 +961,10 @@ list(APPEND third_party_license_files
     ${CMAKE_CURRENT_LIST_DIR}/ATfE-LICENSE.txt ATfE-LICENSE.txt
 )
 
+if(CMAKE_HOST_WIN32)
+    list(APPEND third_party_license_files
+        ${CMAKE_BINARY_DIR}/libxml2-build/install/Copyright libxml2-Copyright.txt)
+endif()
 while(third_party_license_files)
     list(POP_FRONT third_party_license_files source_file destination_name)
     install(
