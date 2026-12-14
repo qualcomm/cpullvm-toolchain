@@ -82,6 +82,11 @@ jobs:
           west init -l .
           west update
 
+      - name: Update Python dependencies
+        run: |
+          pip install -r scripts/requirements-actions.txt --require-hashes
+          west packages pip --install
+
       # Source hosttools (including qemu) from the Zephyr SDK.
       - name: Install Zephyr SDK hosttools
         run: |
