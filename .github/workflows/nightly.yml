@@ -70,7 +70,9 @@ jobs:
         run: ./qualcomm-software/scripts/install_dependencies_x86.sh
 
       - name: Build
-        run: ./qualcomm-software/scripts/build.sh
+        run: |
+          EXTRA_CMAKE_ARGS="${EXTRA_CMAKE_ARGS:+${EXTRA_CMAKE_ARGS} }-DLLDB_TEST_TRIPLE:STRING=x86_64-unknown-linux-gnu" \
+            ./qualcomm-software/scripts/build.sh
 
       - name: Upload built packages
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
