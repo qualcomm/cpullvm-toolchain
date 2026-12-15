@@ -1,0 +1,113 @@
+From 7fa64a4be0fab6ef9f8d3d1c486bfb089cc0e8ed Mon Sep 17 00:00:00 2001
+From: Jonas Heinle <jonasheinle@googlemail.com>
+Date: Thu, 17 Sep 2026 00:51:04 +0200
+Subject: [PATCH] [WinEH] Only emit the async-EH nop after EH_LABEL on x86
+ (#219275)
+
+Under `-fasync-exceptions`, `AsmPrinter::emitFunctionBody()` emits a nop
+after an `EH_LABEL` whose next instruction can fault, so that the
+faulting instruction opening an EH region does not share an address with
+the return address of the call before it.
+
+`EH_LABEL` is a meta-instruction and reports a size of zero, so that nop
+is invisible to `getInstSizeInBytes()` and to everything that sums it.
+On AArch64 that undercounts block offsets, `AArch64CompressJumpTables`
+picks a one-byte jump table entry that does not fit, and the assembler
+rejects it with `value evaluated as 258 is out of range`. That is how
+this was found, building OpenCV's bundled protobuf for
+`aarch64-pc-windows-msvc` with clang-cl `/EHa`. `BranchRelaxation` sums
+the same sizes and has the same hole.
+
+Only x86 needs the padding. On Arm64 the unwinder already backs the PC
+up over a call when it knows there was one, which is exactly the case
+the nop protects against, So gate the nop on x86 triples. That also
+stops emitting it on armv7-windows, same size mismatch on #221687.
+
+That in turn lets the `EH_LABEL` exception added to
+`TargetInstrInfo::getInstSizeVerifyMode()` in #223641 go. x86 still
+emits the nop, but x86 does not implement `getInstSizeInBytes()`, so
+the base class returns `~0U` and the `AllowOverEstimate` comparison is
+vacuous there. Every target that does implement it has stopped emitting
+the nop.
+
+Assisted-by: Claude (Anthropic)
+---
+ llvm/lib/CodeGen/AsmPrinter/AsmPrinter.cpp |  6 ++--
+ llvm/test/CodeGen/WinEH/wineh-eha-nop.ll   | 41 ++++++++++++++++++++++
+ 2 files changed, 45 insertions(+), 2 deletions(-)
+ create mode 100644 llvm/test/CodeGen/WinEH/wineh-eha-nop.ll
+
+diff --git a/llvm/lib/CodeGen/AsmPrinter/AsmPrinter.cpp b/llvm/lib/CodeGen/AsmPrinter/AsmPrinter.cpp
+index f3ac25f25fcc..ed08cf790787 100644
+--- a/llvm/lib/CodeGen/AsmPrinter/AsmPrinter.cpp
++++ b/llvm/lib/CodeGen/AsmPrinter/AsmPrinter.cpp
+@@ -2076,7 +2076,9 @@ void AsmPrinter::emitFunctionBody() {
+   // Print out code for the function.
+   bool HasAnyRealCode = false;
+   int NumInstsInFunction = 0;
+-  bool IsEHa = MMI->getModule()->getModuleFlag("eh-asynch");
++  // Only x86 needs this padding; the Arm unwinders back the PC up themselves.
++  bool NeedsEHaNops = MMI->getModule()->getModuleFlag("eh-asynch") &&
++                      TM.getTargetTriple().isX86();
+ 
+   const MCSubtargetInfo *STI = nullptr;
+   if (this->MF)
+@@ -2169,7 +2171,7 @@ void AsmPrinter::emitFunctionBody() {
+         //  an EH region as it must be led by at least a Load
+         {
+           auto MI2 = std::next(MI.getIterator());
+-          if (IsEHa && MI2 != MBB.end() &&
++          if (NeedsEHaNops && MI2 != MBB.end() &&
+               (MI2->mayLoadOrStore() || MI2->mayRaiseFPException()))
+             emitNops(1);
+         }
+diff --git a/llvm/test/CodeGen/WinEH/wineh-eha-nop.ll b/llvm/test/CodeGen/WinEH/wineh-eha-nop.ll
+new file mode 100644
+index 000000000000..d221cde28f10
+--- /dev/null
++++ b/llvm/test/CodeGen/WinEH/wineh-eha-nop.ll
+@@ -0,0 +1,41 @@
++; RUN: llc -mtriple=x86_64-pc-windows-msvc < %s | FileCheck %s --check-prefix=X64
++; RUN: %if aarch64-registered-target %{ llc -mtriple=aarch64-pc-windows-msvc < %s | FileCheck %s --check-prefix=ARM64 %}
++
++; x86 pads a faulting instruction that opens an EH region away from the return
++; of the call before it. The Arm64 unwinder backs the PC up itself, so it does
++; not need that nop.
++
++declare i32 @__CxxFrameHandler3(...)
++declare void @llvm.seh.scope.begin()
++declare void @llvm.seh.scope.end()
++declare void @dtor(ptr)
++
++define void @f(ptr %p) personality ptr @__CxxFrameHandler3 {
++entry:
++  invoke void @llvm.seh.scope.begin()
++          to label %cont unwind label %cleanup
++
++cont:
++  store volatile i32 0, ptr %p, align 4
++  invoke void @llvm.seh.scope.end()
++          to label %done unwind label %cleanup
++
++done:
++  ret void
++
++cleanup:
++  %cp = cleanuppad within none []
++  call void @dtor(ptr %p) [ "funclet"(token %cp) ]
++  cleanupret from %cp unwind to caller
++}
++
++; X64-LABEL: f:
++; X64:        # EH_LABEL
++; X64-NEXT:   nop
++
++; ARM64-LABEL: f:
++; ARM64:       // EH_LABEL
++; ARM64-NOT:   nop
++
++!llvm.module.flags = !{!0}
++!0 = !{i32 2, !"eh-asynch", i32 1}
+-- 
+2.34.1
+
