@@ -1,0 +1,26 @@
+{
+    "args": {
+        "common": {
+            "TARGET_ARCH": "riscv64",
+            "VARIANT": "riscv64imaf_zic_zfa_lp64f",
+            "COMPILE_FLAGS": "-march=rv64imafzibi0p1_zic64b_zicbom_zicbop_zicboz_ziccamoa_ziccif_ziccrse_zicfilp1p0_zicntr_zicond_zifencei_zihintntl_zihintpause_zihpm_zimop_za64rs_zawrs_zfa_zce_zcmop_zba_zbb_zbs_zkt -menable-experimental-extensions -mabi=lp64f -fPIC -fcf-protection=none -mtune=sifive-7-series",
+            "ENABLE_EXCEPTIONS": "OFF",
+            "ENABLE_RTTI": "OFF",
+            "TEST_EXECUTOR": "qemu",
+            "QEMU_MACHINE": "virt",
+            "QEMU_CPU": "rv64i,m=true,a=true,f=true,d=false,zcd=false,zibi=true,zicbom=true,zicbop=true,zicboz=true,zicfilp=true,zicntr=true,zicond=true,zifencei=true,zihintntl=true,zihintpause=true,zihpm=true,zimop=true,zawrs=true,zfa=true,zce=true,zcmop=true,zba=true,zbb=true,zbs=true,zkt=true",
+            "QEMU_PARAMS": "-bios none",
+            "FLASH_ADDRESS": "0x80000000",
+            "FLASH_SIZE": "0x00400000",
+            "RAM_ADDRESS": "0x80400000",
+            "RAM_SIZE": "0x00a00000",
+            "LIBRARY_BUILD_TYPE": "minsizerelease"
+        },
+        "picolibc": {
+            "ENABLE_CXX_LIBS": "ON",
+            "ENABLE_LIBC_TESTS": "ON",
+            "ENABLE_COMPILER_RT_TESTS": "ON",
+            "ENABLE_LIBCXX_TESTS": "ON"
+        }
+    }
+}
