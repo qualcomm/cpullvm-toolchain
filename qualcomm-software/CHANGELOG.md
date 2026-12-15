@@ -13,6 +13,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 ### Security
 
+## [23.1.2]
+### Added
+- Added the llvm-lib and llvm-dlltool tools to the toolchain distribution
+- Added seven new Arm and AArch64 variants built without unaligned accesses and without thread support:
+  - aarch64a_aligned_nothreads
+  - aarch64a_pacret_bkey_bti_aligned_nothreads
+  - aarch64a_soft_nofp_aligned_nothreads
+  - aarch64a_soft_nofp_pacret_bti_aligned_nothreads
+  - armv7a_hard_vfpv3_aligned_nothreads
+  - armv7a_soft_neon_aligned_nothreads
+  - armv7a_soft_nofp_aligned_nothreads
+
+### Changed
+- Advanced ELD 23.x_lto_linker_scripts to commit fb9716e - Remove duplicate LLVM globals and run llvm_shutdown from LW
+
+### Fixed
+- Variants built with multithread support enabled are now never matched for multilib if `-fmultilib-flag=no-threads` is specified
+- Included LLVM changes to fix assembler errors when compiling for Windows Arm64 targets with asynchronous
+exception handling enabled:
+  - 4c9a33a - [WinEH] Only emit the async-EH nop after EH_LABEL on x86
+
 ## [23.1.1]
 ### Added
 - Added two new Xqci variants with exception and RTTI support enabled (riscv32ima_xqci_ilp32_exn_rtti_nopic and riscv32ima_zinx_xqci_ilp32_exn_rtti_nopic)
