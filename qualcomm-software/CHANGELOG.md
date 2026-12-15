@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [23.1.2]
 ### Added
 - Added the llvm-lib and llvm-dlltool tools to the toolchain distribution
-- Added seven new Arm and AArch64 variants built without unaligned accesses and without thread support:
+- Added seven new Arm and AArch64 variants built without unaligned accesses and without thread or TLS support:
   - aarch64a_aligned_nothreads
   - aarch64a_pacret_bkey_bti_aligned_nothreads
   - aarch64a_soft_nofp_aligned_nothreads
