@@ -362,12 +362,14 @@ def main():
             name="uchar-cuchar-xpass-picolibc",
             testnames=[
                 "std/depr/depr.c.headers/uchar_h.compile.pass.cpp",
+                "std/depr/depr.c.headers/uchar_h_char8_t.compile.pass.cpp",
                 "std/strings/c.strings/cuchar.compile.pass.cpp",
+                "std/strings/c.strings/cuchar_char8_t.compile.pass.cpp",
             ],
             result=NewResult.PASSED,
             project="libcxx",
-            description="uchar_h and cuchar compile tests are XFAIL upstream for picolibc "
-                        "(mbrtoc16 not defined), but picolibc does define mbrtoc16/c16rtomb "
+            description="uchar_h and cuchar compile tests are XFAIL upstream for picolibc, "
+                        "but our picolibc versions do define mbrtoc8/c8rtomb/mbrtoc16/c16rtomb "
                         "so they pass on all our bare-metal variants. Suppress XPASS.",
         ),
         XFail(
@@ -463,17 +465,6 @@ def main():
                         "fails because it relies on sqrt(2) being accurate."
                         "soft-nofp builds and RISC-V variants without the F (single-precision "
                         "float) extension.",
-        ),
-        XFail(
-            name="no-c8rtomb-verify-picolibc",
-            testnames=[
-                "std/strings/c.strings/no_c8rtomb_mbrtoc8.verify.cpp",
-            ],
-            result=NewResult.EXCLUDE,
-            project="libcxx",
-            description="Picolibc provides c8rtomb/mbrtoc8, so the verify test's expected "
-                        "errors ('no member named c8rtomb') do not fire. Exclude since the "
-                        "test premise does not apply to picolibc targets.",
         ),
         XFail(
             name="emulated crash signals",
