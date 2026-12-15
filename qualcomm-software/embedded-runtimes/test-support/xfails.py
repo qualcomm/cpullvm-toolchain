@@ -131,6 +131,7 @@ def main():
                 "riscv64gc_zba_zbb_lp64d_nopic",
                 "riscv64gc_zba_zbb_lp64_nopic",
                 "riscv64imac_lp64_nopic",
+                "riscv64imaf_zic_zfa_lp64f",
                 "riscv64imc_lp64_nothreads_nopic",
             ],
             description="picolibc semihost defines kill as a stub that calls _exit(128 + sig) "
@@ -224,6 +225,20 @@ def main():
             description="Disable the tests for now while the issue is being fixed upstream (https://github.com/picolibc/picolibc/pull/1072).",
         ),
         XFail(
+            name="picolibc_rv64imaf",
+            testnames=[
+                "math_errhandling.test",
+                "rounding-mode.test",
+                "test-fma.test",
+            ],
+            result=NewResult.XFAILED,
+            project="picolibc",
+            variants=[
+                "riscv64imaf_zic_zfa_lp64f",
+            ],
+            description="Disable the tests for now while the issue is being fixed upstream (https://github.com/picolibc/picolibc/pull/1072).",
+        ),
+        XFail(
             name="picolibc v1.8.12 hello-raw",
             testnames=[
                 "test-hello-raw.test",
@@ -300,6 +315,7 @@ def main():
                 "riscv64gc_zba_zbb_lp64_nopic",
                 "riscv64gc_zba_zbb_lp64d_nopic",
                 "riscv64imac_lp64_nopic",
+                "riscv64imaf_zic_zfa_lp64f",
             ],
             description="Long double is 128-bit on AArch64 and conversion between 128-bit "
                         "types and strings is broken. On RISC-V, picolibc does not support "
@@ -457,6 +473,7 @@ def main():
                 "riscv64gc_zba_zbb_lp64_nopic",
                 "riscv64gc_zba_zbb_lp64d_nopic",
                 "riscv64imac_lp64_nopic",
+                "riscv64imaf_zic_zfa_lp64f",
             ],
             description="The string replace test exits with code 1 on riscv64 "
                 "bare-metal QEMU targets. The cause is unknown; riscv32 variants "
