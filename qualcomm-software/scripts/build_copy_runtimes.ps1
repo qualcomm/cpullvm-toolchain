@@ -20,7 +20,6 @@ $PSNativeCommandUseErrorActionPreference = $true
 
 . "$PSScriptRoot\init_win_env.ps1"
 Set-VS-Env
-. "$PSScriptRoot\build_static_libxml2.ps1"
 
 $repoRoot = git -C $PSScriptRoot rev-parse --show-toplevel
 $buildDir = (Join-Path $repoRoot build)
@@ -29,7 +28,6 @@ $env:CC = 'clang-cl'
 $env:CXX = 'clang-cl'
 
 mkdir $buildDir -Force
-Build-StaticLibXml2 -BuildDir $buildDir
 cd $buildDir
 
 python3 ..\qualcomm-software\cmake\copy_target_libraries.py --include-linux-libraries --distribution-file=cpullvm-*.tar.xz --build-dir=$buildDir
@@ -38,7 +36,6 @@ $extraCmakeArgs = @()
 if ($env:EXTRA_CMAKE_ARGS) {
     $extraCmakeArgs = $env:EXTRA_CMAKE_ARGS -split '\s+'
 }
-$extraCmakeArgs += Get-StaticLibXml2CMakeArgs -BuildDir $buildDir
 
 cmake ..\qualcomm-software `
   -GNinja `
