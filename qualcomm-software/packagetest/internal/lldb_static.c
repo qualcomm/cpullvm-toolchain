@@ -1,27 +1,24 @@
-// DEFINE: %{lldb-target} = arm
+// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
 // DEFINE: %{cflags} = -g -O0 -nostdlib -fuse-ld=eld -Wl,-e,main
-// DEFINE: %{lldb-inspect} = %lldb  --batch \
-// DEFINE:   -o 'target create "%t-%{lldb-target}.elf"' \
+// DEFINE: %{lldb-inspect} = %lldb --batch \
 // DEFINE:   -o "image lookup -n main" \
 // DEFINE:   -o "breakpoint set --name add" \
 // DEFINE:   -o "disassemble --name add --count 4" \
-// DEFINE:   -o "target variable global_value" \
-// DEFINE:   2>&1 | FileCheck %s --implicit-check-not=error: --implicit-check-not="<unknown>" --implicit-check-not="<invalid>"
+// DEFINE:   -o "target variable global_value" 
+// DEFINE: %{check} = FileCheck %s --implicit-check-not=error: --implicit-check-not="<unknown>" --implicit-check-not="<invalid>"
 
 // RUN: %clang %{target-arm} %{cflags} "%s" -o "%t-arm.elf"
-// RUN: %{lldb-inspect}
-// REDEFINE: %{lldb-target} = aarch64
+// RUN: %{lldb-inspect} "%t-arm.elf" 2>&1 | %{check}
 // RUN: %clang %{target-aarch64} %{cflags} "%s" -o "%t-aarch64.elf"
-// RUN: %{lldb-inspect}
-// REDEFINE: %{lldb-target} = riscv32
+// RUN: %{lldb-inspect} "%t-aarch64.elf" 2>&1 | %{check}
 // RUN: %clang %{target-riscv32} %{cflags} "%s" -o "%t-riscv32.elf"
-// RUN: %{lldb-inspect}
-// REDEFINE: %{lldb-target} = riscv32-xqci
+// RUN: %{lldb-inspect} "%t-riscv32.elf" 2>&1 | %{check}
 // RUN: %clang %{target-riscv32-xqci} %{cflags} "%s" -o "%t-riscv32-xqci.elf"
-// RUN: %{lldb-inspect}
-// REDEFINE: %{lldb-target} = riscv64
+// RUN: %{lldb-inspect} "%t-riscv32-xqci.elf" 2>&1 | %{check}
 // RUN: %clang %{target-riscv64} %{cflags} "%s" -o "%t-riscv64.elf"
-// RUN: %{lldb-inspect}
+// RUN: %{lldb-inspect} "%t-riscv64.elf" 2>&1 | %{check}
 
 // Inspect debug information in an embedded ELF without launching a process.
 // This test does not require QEMU, semihosting, or target runtime libraries.
