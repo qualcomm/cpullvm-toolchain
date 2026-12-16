@@ -160,4 +160,6 @@ jobs:
 
       - name: Test
         if: matrix.test_script != ''
+        env:
+          LIT_OPTS: ${{ runner.os == 'Windows' && '-a' || '' }}
         run: ./qualcomm-software/scripts/${{ matrix.test_script }}

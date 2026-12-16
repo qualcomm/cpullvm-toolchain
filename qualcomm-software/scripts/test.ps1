@@ -8,7 +8,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 
-# A Powershell script to run the tests for the toolchain. The script assumes a
+# A Powershell script to run the ELD tests. The script assumes a
 # successful build of the toolchain exists in the 'build' directory inside the
 # repository tree.
 
@@ -25,5 +25,4 @@ $buildDir = (Join-Path $repoRoot build)
 
 cd $buildDir
 
-ninja check-all
-ninja check-llvm-toolchain
+ninja check-eld
