@@ -1,9 +1,9 @@
-From a19af02792f98edc56b140de25a57b1c7ee2ce02 Mon Sep 17 00:00:00 2001
-From: Yethendra Paida <paiday@quicinc.com>
-Date: Tue, 15 Dec 2026 15:16:00 -0800
+From 71ea344521017b613973d48892a4f02da439e470 Mon Sep 17 00:00:00 2001
+From: Yethendra Paida <paiday@qti.qualcomm.com>
+Date: Tue, 15 Dec 2026 16:24:26 -0800
 Subject: [PATCH] [cpullvm] Bump LLVM version to 23.1.2
 
-Signed-off-by: Yethendra Paida <paiday@quicinc.com>
+Signed-off-by: Yethendra Paida <paiday@qti.qualcomm.com>
 ---
  cmake/Modules/LLVMVersion.cmake          | 2 +-
  libcxx/include/__config                  | 2 +-
