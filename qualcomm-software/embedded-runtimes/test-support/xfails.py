@@ -122,13 +122,17 @@ def main():
             variants=[
                 "aarch64a_tlsie",
                 "aarch64a_aligned_tlsie",
+                "aarch64a_aligned_nothreads",
                 "aarch64a_pacret",
                 "aarch64a_pacret_bti",
                 "aarch64a_pacret_bkey_bti_aligned_tlsie",
+                "aarch64a_pacret_bkey_bti_aligned_nothreads",
                 "aarch64a_pacret_bkey_bti_tlsie",
+                "aarch64a_soft_nofp_aligned_nothreads",
                 "aarch64a_soft_nofp_pacret_bkey_bti",
                 "aarch64a_soft_nofp_pacret_bti",
                 "aarch64a_soft_nofp_pacret_bti_aligned",
+                "aarch64a_soft_nofp_pacret_bti_aligned_nothreads",
                 "aarch64a_soft_nofp_tlsie",
                 "aarch64a_soft_nofp_aligned_tlsie",
                 "riscv64gc_lp64d_nopic",
@@ -242,14 +246,18 @@ def main():
             variants=[
                 "aarch64a_tlsie",
                 "aarch64a_aligned_tlsie",
+                "aarch64a_aligned_nothreads",
                 "aarch64a_soft_nofp_tlsie",
                 "aarch64a_soft_nofp_aligned_tlsie",
+                "aarch64a_soft_nofp_aligned_nothreads",
                 "aarch64a_pacret",
                 "aarch64a_pacret_bti",
                 "aarch64a_soft_nofp_pacret_bkey_bti",
                 "aarch64a_soft_nofp_pacret_bti",
                 "aarch64a_soft_nofp_pacret_bti_aligned",
+                "aarch64a_soft_nofp_pacret_bti_aligned_nothreads",
                 "aarch64a_pacret_bkey_bti_aligned_tlsie",
+                "aarch64a_pacret_bkey_bti_aligned_nothreads",
                 "aarch64a_pacret_bkey_bti_tlsie",
             ],
             description="picolibc's `*-raw-*` tests rely on serial port usage "
@@ -272,13 +280,17 @@ def main():
             variants=[
                 "aarch64a_tlsie",
                 "aarch64a_aligned_tlsie",
+                "aarch64a_aligned_nothreads",
                 "aarch64a_pacret",
                 "aarch64a_pacret_bti",
                 "aarch64a_pacret_bkey_bti_aligned_tlsie",
+                "aarch64a_pacret_bkey_bti_aligned_nothreads",
                 "aarch64a_pacret_bkey_bti_tlsie",
+                "aarch64a_soft_nofp_aligned_nothreads",
                 "aarch64a_soft_nofp_pacret_bkey_bti",
                 "aarch64a_soft_nofp_pacret_bti",
                 "aarch64a_soft_nofp_pacret_bti_aligned",
+                "aarch64a_soft_nofp_pacret_bti_aligned_nothreads",
                 "aarch64a_soft_nofp_aligned_tlsie",
                 "aarch64a_soft_nofp_tlsie",
                 "riscv32imac_ilp32",
@@ -319,9 +331,12 @@ def main():
             variants=[
                 "armv8_soft_neon",
                 "armv7a_soft_neon",
+                "armv7a_soft_neon_aligned_nothreads",
                 "armv7a_soft_nofp",
                 "armv7a_soft_nofp_aligned",
+                "armv7a_soft_nofp_aligned_nothreads",
                 "armv7a_hard_vfpv3",
+                "armv7a_hard_vfpv3_aligned_nothreads",
                 "armv7m_soft_nofp",
                 "armv7m_soft_nofp_nopic",
                 "armv7m_hard_fpv5_d16_nopic",
@@ -347,12 +362,14 @@ def main():
             name="uchar-cuchar-xpass-picolibc",
             testnames=[
                 "std/depr/depr.c.headers/uchar_h.compile.pass.cpp",
+                "std/depr/depr.c.headers/uchar_h_char8_t.compile.pass.cpp",
                 "std/strings/c.strings/cuchar.compile.pass.cpp",
+                "std/strings/c.strings/cuchar_char8_t.compile.pass.cpp",
             ],
             result=NewResult.PASSED,
             project="libcxx",
-            description="uchar_h and cuchar compile tests are XFAIL upstream for picolibc "
-                        "(mbrtoc16 not defined), but picolibc does define mbrtoc16/c16rtomb "
+            description="uchar_h and cuchar compile tests are XFAIL upstream for picolibc, "
+                        "but our picolibc versions do define mbrtoc8/c8rtomb/mbrtoc16/c16rtomb "
                         "so they pass on all our bare-metal variants. Suppress XPASS.",
         ),
         XFail(
@@ -365,9 +382,12 @@ def main():
             variants=[
                 "armv8_soft_neon",
                 "armv7a_soft_neon",
+                "armv7a_soft_neon_aligned_nothreads",
                 "armv7a_soft_nofp",
                 "armv7a_soft_nofp_aligned",
+                "armv7a_soft_nofp_aligned_nothreads",
                 "armv7a_hard_vfpv3",
+                "armv7a_hard_vfpv3_aligned_nothreads",
                 "armv7m_soft_nofp",
                 "armv7m_soft_nofp_nopic",
                 "armv7m_hard_fpv5_d16_nopic",
@@ -432,9 +452,11 @@ def main():
                 "riscv32ima_xqci_ilp32_nopic",
                 "riscv32ima_xqci_ilp32_exn_rtti_nopic",
                 "riscv64imac_lp64_nopic",
+                "aarch64a_soft_nofp_aligned_nothreads",
                 "aarch64a_soft_nofp_pacret_bkey_bti",
                 "aarch64a_soft_nofp_pacret_bti",
                 "aarch64a_soft_nofp_pacret_bti_aligned",
+                "aarch64a_soft_nofp_pacret_bti_aligned_nothreads",
                 "aarch64a_soft_nofp_aligned_tlsie",
                 "aarch64a_soft_nofp_tlsie",
             ],
@@ -443,17 +465,6 @@ def main():
                         "fails because it relies on sqrt(2) being accurate."
                         "soft-nofp builds and RISC-V variants without the F (single-precision "
                         "float) extension.",
-        ),
-        XFail(
-            name="no-c8rtomb-verify-picolibc",
-            testnames=[
-                "std/strings/c.strings/no_c8rtomb_mbrtoc8.verify.cpp",
-            ],
-            result=NewResult.EXCLUDE,
-            project="libcxx",
-            description="Picolibc provides c8rtomb/mbrtoc8, so the verify test's expected "
-                        "errors ('no member named c8rtomb') do not fire. Exclude since the "
-                        "test premise does not apply to picolibc targets.",
         ),
         XFail(
             name="emulated crash signals",
@@ -465,14 +476,18 @@ def main():
             variants=[
                 "aarch64a_tlsie",
                 "aarch64a_aligned_tlsie",
+                "aarch64a_aligned_nothreads",
                 "aarch64a_pacret",
                 "aarch64a_pacret_bti",
                 "aarch64a_pacret_bkey_bti_tlsie",
                 "aarch64a_pacret_bkey_bti_aligned_tlsie",
+                "aarch64a_pacret_bkey_bti_aligned_nothreads",
                 "aarch64a_soft_nofp_tlsie",
                 "aarch64a_soft_nofp_aligned_tlsie",
+                "aarch64a_soft_nofp_aligned_nothreads",
                 "aarch64a_soft_nofp_pacret_bti",
                 "aarch64a_soft_nofp_pacret_bti_aligned",
+                "aarch64a_soft_nofp_pacret_bti_aligned_nothreads",
                 "aarch64a_soft_nofp_pacret_bkey_bti",
             ],
             description="QEMU does not deliver crash signals. The emupac test uses "
