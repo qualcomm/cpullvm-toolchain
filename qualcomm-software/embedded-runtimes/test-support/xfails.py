@@ -359,20 +359,6 @@ def main():
                         "in picolibc v1.8.12. Older versions fail with undefined symbols.",
         ),
         XFail(
-            name="uchar-cuchar-xpass-picolibc",
-            testnames=[
-                "std/depr/depr.c.headers/uchar_h.compile.pass.cpp",
-                "std/depr/depr.c.headers/uchar_h_char8_t.compile.pass.cpp",
-                "std/strings/c.strings/cuchar.compile.pass.cpp",
-                "std/strings/c.strings/cuchar_char8_t.compile.pass.cpp",
-            ],
-            result=NewResult.PASSED,
-            project="libcxx",
-            description="uchar_h and cuchar compile tests are XFAIL upstream for picolibc, "
-                        "but our picolibc versions do define mbrtoc8/c8rtomb/mbrtoc16/c16rtomb "
-                        "so they pass on all our bare-metal variants. Suppress XPASS.",
-        ),
-        XFail(
             name="cas-non-power-of-2-no-generic-atomic",
             testnames=[
                 "std/atomics/atomics.types.generic/cas_non_power_of_2.pass.cpp",
