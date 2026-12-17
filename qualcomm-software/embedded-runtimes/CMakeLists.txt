@@ -77,6 +77,10 @@ set(RAM_SIZE ${RAM_SIZE_def} CACHE STRING "")
 
 set(ENABLE_EXCEPTIONS ${ENABLE_EXCEPTIONS_def} CACHE BOOL "Enable C++ exceptions.")
 set(ENABLE_RTTI ${ENABLE_RTTI_def} CACHE BOOL "Enable C++ exceptions.")
+set(ENABLE_PIC ${ENABLE_PIC_def} CACHE BOOL "Build position independent libraries.")
+if("${ENABLE_PIC}" STREQUAL "")
+    message(FATAL_ERROR "ENABLE_PIC must be set, either by the variant JSON or on the command line.")
+endif()
 
 set(SUPPORTED_LIBRARY_BUILD_TYPES minsizerelease release releasewithdebuginfo)
 if(NOT LIBRARY_BUILD_TYPE_def IN_LIST SUPPORTED_LIBRARY_BUILD_TYPES)
@@ -239,6 +243,11 @@ if(ENABLE_LIBC_TESTS OR ENABLE_COMPILER_RT_TESTS OR ENABLE_LIBCXX_TESTS)
 endif()
 
 set(compile_arch_flags "--target=${target_triple} ${COMPILE_FLAGS} --sysroot ${TEMP_LIB_DIR}")
+if(ENABLE_PIC)
+    string(APPEND compile_arch_flags " -fPIC")
+else()
+    string(APPEND compile_arch_flags " -fno-pic")
+endif()
 if(C_LIBRARY MATCHES "^picolibc")
     # Apply the same TLS model to test compilation as is used for library builds.
     # Without this, -fPIC variants default to general-dynamic TLS which emits
@@ -374,6 +383,7 @@ ExternalProject_Add(
     ${compiler_rt_common_flags}
     ${compiler_launcher_cmake_args}
     ${compiler_rt_test_cmake_args}
+    -DCOMPILER_RT_BUILTINS_ENABLE_PIC=${ENABLE_PIC}
     -DCOMPILER_RT_BUILD_BUILTINS=ON
     -DCOMPILER_RT_BUILD_PROFILE=OFF
     STEP_TARGETS configure build install

@@ -3,9 +3,10 @@
         "common": {
             "TARGET_ARCH": "armv7a",
             "VARIANT": "armv7a_hard_vfpv3",
-            "COMPILE_FLAGS": "-mfloat-abi=hard -march=armv7a -mthumb -mfpu=vfpv3 -munaligned-access -fPIC",
+            "COMPILE_FLAGS": "-mfloat-abi=hard -march=armv7a -mthumb -mfpu=vfpv3 -munaligned-access",
             "ENABLE_EXCEPTIONS": "OFF",
             "ENABLE_RTTI": "OFF",
+            "ENABLE_PIC": "ON",
             "TEST_EXECUTOR": "qemu",
             "QEMU_MACHINE": "none",
             "QEMU_CPU": "cortex-a7",
