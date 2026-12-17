@@ -63,6 +63,16 @@ if (-not (Test-Path $VCVARSALL)) {
   throw "*** ERROR: vcvarsall.bat not found."
 }
 
+# TEMP: diagnose which environment variable overflows cmd.exe's 8191
+# character line limit when vcvarsall.bat is called repeatedly.
+function Write-EnvLengths([string]$Label) {
+  Write-Host "=== Longest environment variables ($Label) ==="
+  Get-ChildItem env: |
+    Sort-Object { $_.Value.Length } -Descending |
+    Select-Object -First 10 |
+    ForEach-Object { Write-Host ("{0,6}  {1}" -f $_.Value.Length, $_.Name) }
+}
+
 foreach ($Variant in $Variants) {
   Write-Host "Variant $Variant"
   $VariantBaseBuildDir="$BaseBuildDir\$Variant"
@@ -70,11 +80,13 @@ foreach ($Variant in $Variants) {
 
   # Switch environment to the current variant.
   $vcvarsTarget = $vcvarsTargets[$Variant]
+  Write-EnvLengths "before vcvarsall $vcvarsTarget"
   cmd /c "call `"$VCVARSALL`" $vcvarsTarget && set" | ForEach-Object {
     if ($_ -match '^(.*?)=(.*)$') {
       [System.Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
     }
   }
+  Write-EnvLengths "after vcvarsall $vcvarsTarget"
 
   $VariantTarget = $VariantTargets[$Variant]
   $CompilerRtBuildDir="$VariantBaseBuildDir/compiler-rt"
