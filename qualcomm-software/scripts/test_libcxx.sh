@@ -31,8 +31,8 @@ ninja check-cxx-armv7a_hard_vfpv3
 ninja check-cxx-armv7a_soft_neon
 ninja check-cxx-armv7a_soft_nofp
 ninja check-cxx-armv7m_hard_fpv5_d16_nopic
-ninja check-cxx-armv7m_soft_nofp
-ninja check-cxx-armv7m_soft_nofp_nopic
+ninja check-cxx-armv7m_soft_nofp_aligned
+ninja check-cxx-armv7m_soft_nofp_aligned_nopic
 ninja check-cxx-armv8_soft_neon
 ninja check-cxx-riscv32gc_ilp32d
 ninja check-cxx-riscv32imac_ilp32
