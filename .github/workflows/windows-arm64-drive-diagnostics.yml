@@ -1,0 +1,27 @@
+name: Windows Arm64 Drive Diagnostics
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  drives:
+    if: github.head_ref == 'windows-arm64-drive-diagnostics-main'
+    runs-on: windows-11-arm
+    steps:
+      - name: Report drive mappings
+        shell: pwsh
+        run: |
+          Write-Host "Workspace: $env:GITHUB_WORKSPACE"
+          Write-Host "SUBST mappings:"
+          subst
+          Write-Host "File-system drives:"
+          Get-PSDrive -PSProvider FileSystem |
+            Format-Table Name, Root, Used, Free
+          Write-Host "Logical disks:"
+          Get-CimInstance Win32_LogicalDisk |
+            Select-Object DeviceID, DriveType, ProviderName, VolumeName |
+            Format-Table -AutoSize
