@@ -1,0 +1,2 @@
+# Disable external symbol lookup for package tests.
+settings set symbols.enable-external-lookup false

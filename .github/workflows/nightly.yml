@@ -33,6 +33,7 @@ on:
         type: boolean
         default: true
   pull_request:
+    # Run the selected nightly matrix for this test PR.
     paths:
       - '.github/workflows/nightly.yml'
   schedule:
