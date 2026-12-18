@@ -84,6 +84,15 @@ foreach ($Variant in $Variants) {
   $VariantBaseBuildDir="$BaseBuildDir\$Variant"
   mkdir $VariantBaseBuildDir -ErrorAction SilentlyContinue
 
+  # TEMP: report how much work the restore below does.
+  $CurEnv = [System.Environment]::GetEnvironmentVariables('Process')
+  $Added = @($CurEnv.Keys | Where-Object { -not $BaseEnv.Contains($_) })
+  $Changed = @($BaseEnv.Keys | Where-Object { $CurEnv[$_] -cne $BaseEnv[$_] })
+  Write-Host ("=== Env restore: {0} saved, {1} to remove, {2} to reset ===" -f `
+    $BaseEnv.Count, $Added.Count, $Changed.Count)
+  if ($Added) { Write-Host "  Removing: $($Added -join ', ')" }
+  if ($Changed) { Write-Host "  Resetting: $($Changed -join ', ')" }
+
   # Restore the base environment, dropping anything a previous variant added.
   foreach ($Name in [System.Environment]::GetEnvironmentVariables('Process').Keys) {
     if (-not $BaseEnv.Contains($Name)) {
