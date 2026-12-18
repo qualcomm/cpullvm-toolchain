@@ -156,4 +156,4 @@ To request a build and test workflow for a pull request, add a comment containin
 
 The workflow tests GitHub's merge result for the pull request. It supports pull requests from forks. If the pull request changes afterward, comment again to test the new merge result. The request comment is updated with a link to the workflow and its final result.
 
-Only users with write, maintain, or admin permission for the repository can request a workflow. Each comment must contain one command and no other text.
+Only users with triage, write, maintain, or admin permission for the repository can request a workflow. Begin the comment with one command; additional trailing text is allowed.

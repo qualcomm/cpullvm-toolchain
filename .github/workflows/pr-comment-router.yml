@@ -21,6 +21,7 @@ jobs:
       command: ${{ steps.request.outputs.command }}
       ref: ${{ steps.request.outputs.ref }}
       head_sha: ${{ steps.request.outputs.head_sha }}
+      status_comment_id: ${{ steps.request.outputs.status_comment_id }}
     steps:
       - name: Validate workflow request
         id: request
@@ -31,11 +32,8 @@ jobs:
           script: |
             const comment = process.env.COMMENT_BODY.trim();
 
-            const commands = new Map([
-              ['/run nightly', 'nightly'],
-              ['/run nightly-release', 'nightly-release'],
-            ]);
-            const command = commands.get(comment);
+            const commandMatch = comment.match(/^\/run (nightly-release|nightly)(?:\s|$)/);
+            const command = commandMatch?.[1];
             const reply = async (body) => github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -56,7 +54,7 @@ jobs:
                 repo: context.repo.repo,
                 username: context.payload.comment.user.login,
               });
-              authorized = ['write', 'maintain', 'admin'].includes(permission.data.permission);
+              authorized = ['triage', 'write', 'maintain', 'admin'].includes(permission.data.role_name);
             } catch (error) {
               core.info(`Unable to verify repository permission: ${error.message}`);
             }
@@ -68,7 +66,7 @@ jobs:
 
             let pullRequest;
             let ref;
-            for (let attempt = 0; attempt < 5; ++attempt) {
+            for (let attempt = 0; attempt < 60; ++attempt) {
               pullRequest = (await github.rest.pulls.get({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -76,7 +74,7 @@ jobs:
               })).data;
 
               if (pullRequest.mergeable === null) {
-                await new Promise(resolve => setTimeout(resolve, 2000));
+                await new Promise(resolve => setTimeout(resolve, 5000));
                 continue;
               }
               if (!pullRequest.mergeable) {
@@ -87,7 +85,7 @@ jobs:
                 ref = (await github.rest.git.getRef({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
-                  ref: `pulls/${context.issue.number}/merge`,
+                  ref: `pull/${context.issue.number}/merge`,
                 })).data.object.sha;
                 const mergeCommit = (await github.rest.repos.getCommit({
                   owner: context.repo.owner,
@@ -95,14 +93,14 @@ jobs:
                   ref,
                 })).data;
                 const parents = mergeCommit.parents.map(parent => parent.sha);
-                if (parents.includes(pullRequest.base.sha) && parents.includes(pullRequest.head.sha)) {
+                if (parents.includes(pullRequest.head.sha)) {
                   break;
                 }
               } catch (error) {
                 core.info(`GitHub has not finished creating the merge ref: ${error.message}`);
               }
               ref = undefined;
-              await new Promise(resolve => setTimeout(resolve, 2000));
+              await new Promise(resolve => setTimeout(resolve, 5000));
             }
 
             if (!ref) {
@@ -111,19 +109,16 @@ jobs:
               return;
             }
 
-            await github.rest.issues.updateComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              comment_id: context.payload.comment.id,
-              body: [
-                `\`/run ${command}\` is running for merge commit \`${ref}\` (PR head \`${pullRequest.head.sha}\`).`,
-                `[View workflow run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
-              ].join('\n\n'),
-            });
+            const statusComment = await reply([
+              `> \`/run ${command}\` is running for merge commit ${ref} (PR head ${pullRequest.head.sha}).`,
+              '>',
+              `> [View workflow run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
+            ].join('\n'));
 
             core.setOutput('command', command);
             core.setOutput('ref', ref);
             core.setOutput('head_sha', pullRequest.head.sha);
+            core.setOutput('status_comment_id', statusComment.data.id);
 
   nightly:
     needs: validate
@@ -149,7 +144,7 @@ jobs:
   report:
     needs: [validate, nightly, nightly-release]
     if: >-
-      !cancelled() && needs.validate.result == 'success' &&
+      always() && needs.validate.result == 'success' &&
       (needs.validate.outputs.command == 'nightly' || needs.validate.outputs.command == 'nightly-release')
     runs-on: ubuntu-24.04
     permissions:
@@ -161,6 +156,7 @@ jobs:
           COMMAND: ${{ needs.validate.outputs.command }}
           REF: ${{ needs.validate.outputs.ref }}
           HEAD_SHA: ${{ needs.validate.outputs.head_sha }}
+          STATUS_COMMENT_ID: ${{ needs.validate.outputs.status_comment_id }}
           NIGHTLY_RESULT: ${{ needs.nightly.result }}
           NIGHTLY_RELEASE_RESULT: ${{ needs.nightly-release.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -173,16 +169,21 @@ jobs:
               ? 'passed'
               : result === 'cancelled'
                 ? 'was cancelled'
-                : 'failed';
+                : result === 'skipped'
+                  ? 'was skipped'
+                  : 'failed';
             const command = `/run ${process.env.COMMAND}`;
             const body = [
-              `\`${command}\` ${status} for merge commit \`${process.env.REF}\` (PR head \`${process.env.HEAD_SHA}\`).`,
-              `[View workflow run](${process.env.RUN_URL})`,
-            ].join('\n\n');
+              `> \`${command}\` is running for merge commit ${process.env.REF} (PR head ${process.env.HEAD_SHA}).`,
+              '>',
+              `> [View workflow run](${process.env.RUN_URL})`,
+              '',
+              `> \`${command}\` ${status} for merge commit ${process.env.REF} (PR head ${process.env.HEAD_SHA}).`,
+            ].join('\n');
 
             await github.rest.issues.updateComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              comment_id: context.payload.comment.id,
+              comment_id: Number(process.env.STATUS_COMMENT_ID),
               body,
             });
