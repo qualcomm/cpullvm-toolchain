@@ -204,7 +204,7 @@ def main():
             description="Disable the tests for now while the issue is being fixed upstream (https://github.com/picolibc/picolibc/pull/1072).",
         ),
         XFail(
-            name="picolibc_rv32imafc",
+            name="picolibc rv32/64fp",
             testnames=[
                 "math_errhandling.test",
                 "rounding-mode.test",
@@ -220,21 +220,8 @@ def main():
                 "riscv32imafc_ilp32f",
                 "riscv32imafc_zba_zbb_ilp32f",
                 "riscv32imafc_zcb_zcmp_zba_zbb_ilp32f",
-                "riscv32imaf_zve32f_zvfh_zba_zbb_ilp32f_nothreads"
-            ],
-            description="Disable the tests for now while the issue is being fixed upstream (https://github.com/picolibc/picolibc/pull/1072).",
-        ),
-        XFail(
-            name="picolibc_rv64imaf",
-            testnames=[
-                "math_errhandling.test",
-                "rounding-mode.test",
-                "test-fma.test",
-            ],
-            result=NewResult.XFAILED,
-            project="picolibc",
-            variants=[
-                "riscv64imaf_zic_zfa_lp64f",
+                "riscv32imaf_zve32f_zvfh_zba_zbb_ilp32f_nothreads",
+                "riscv64imaf_zic_zfa_lp64f"
             ],
             description="Disable the tests for now while the issue is being fixed upstream (https://github.com/picolibc/picolibc/pull/1072).",
         ),
