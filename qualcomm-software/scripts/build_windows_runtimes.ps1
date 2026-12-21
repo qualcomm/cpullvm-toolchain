@@ -58,10 +58,26 @@ if (-not (Test-Path $VCVARSALL)) {
   throw "*** ERROR: vcvarsall.bat not found."
 }
 
+# vcvarsall.bat prepends to PATH/INCLUDE/LIB/etc., so calling it repeatedly
+# grows them until cmd.exe hits its 8191 character line limit somewhere within
+# vcvarsall.bat. Capture the original environment so each variant can start from
+# a clean baseline and avoid this problem.
+$BaseEnv = [System.Environment]::GetEnvironmentVariables('Process')
+
 foreach ($Variant in $Variants) {
   Write-Host "Variant $Variant"
   $VariantBaseBuildDir="$BaseBuildDir\$Variant"
   mkdir $VariantBaseBuildDir -ErrorAction SilentlyContinue
+
+  # Restore the base environment, dropping anything a previous variant added.
+  foreach ($Name in [System.Environment]::GetEnvironmentVariables('Process').Keys) {
+    if (-not $BaseEnv.Contains($Name)) {
+      [System.Environment]::SetEnvironmentVariable($Name, $null, 'Process')
+    }
+  }
+  foreach ($Name in $BaseEnv.Keys) {
+    [System.Environment]::SetEnvironmentVariable($Name, $BaseEnv[$Name], 'Process')
+  }
 
   # Switch environment to the current variant.
   $vcvarsTarget = $vcvarsTargets[$Variant]
