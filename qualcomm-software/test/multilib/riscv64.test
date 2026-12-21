@@ -38,7 +38,7 @@
 # CHECK-GC-LP64-SCS-FNO-PIC: riscv64-unknown-elf/riscv64gc_lp64_scs_nopic{{$}}
 # CHECK-GC-LP64-SCS-FNO-PIC-EMPTY:
 
-# RUN: %clang_with_libc_cfg -print-multi-directory --target=riscv64-unknown-elf -march=rv64imafzibi0p1_zic64b_zicbom_zicbop_zicboz_ziccamoa_ziccif_ziccrse_zicfilp1p0_zicntr_zicond_zifencei_zihintntl_zihintpause_zihpm_zimop_za64rs_zawrs_zfa_zce_zcmop_zba_zbb_zbs_zkt -menable-experimental-extensions -mabi=lp64f -fpic 2>&1 | FileCheck %s --check-prefix=CHECK-IMAF-ZIC-ZFA-LP64F
+# RUN: %clang_with_libc_cfg -print-multi-directory --target=riscv64-unknown-elf -march=rv64imafzibi0p1_zic64b_zicbom_zicbop_zicboz_ziccamoa_ziccif_ziccrse_zicfilp1p0_zicntr_zicond_zifencei_zihintntl_zihintpause_zihpm_zimop_za64rs_zawrs_zfa_zce_zcmop_zba_zbb_zbs_zkt -menable-experimental-extensions -mabi=lp64f -fmultilib-flag=threads -fpic 2>&1 | FileCheck %s --check-prefix=CHECK-IMAF-ZIC-ZFA-LP64F
 # CHECK-IMAF-ZIC-ZFA-LP64F: riscv64-unknown-elf/riscv64imaf_zic_zfa_lp64f{{$}}
 # CHECK-IMAF-ZIC-ZFA-LP64F-EMPTY:
 
