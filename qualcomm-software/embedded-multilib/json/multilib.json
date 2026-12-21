@@ -116,13 +116,13 @@
             "flags": "--target=armv8a-unknown-none-eabi -mfpu=neon-fp-armv8 -munaligned-access -fmultilib-flag=threads"
         },
         {
-            "variant": "armv7m_soft_nofp",
-            "json": "armv7m_soft_nofp.json",
+            "variant": "armv7m_soft_nofp_aligned",
+            "json": "armv7m_soft_nofp_aligned.json",
             "flags": "--target=thumbv7m-unknown-none-eabi -mfpu=none -fmultilib-flag=threads"
         },
         {
-            "variant": "armv7m_soft_nofp_nopic",
-            "json": "armv7m_soft_nofp_nopic.json",
+            "variant": "armv7m_soft_nofp_aligned_nopic",
+            "json": "armv7m_soft_nofp_aligned_nopic.json",
             "flags": "--target=thumbv7m-unknown-none-eabi -mfpu=none -fmultilib-flag=threads -fno-pic"
         },
         {
