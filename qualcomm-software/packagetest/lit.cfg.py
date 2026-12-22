@@ -44,6 +44,16 @@ llvm_config.add_tool_substitutions(
 )
 llvm_config.add_err_msg_substitutions()
 llvm_config.use_clang()
+lldb_init = os.path.join(config.test_source_root, "lit-lldb-init")
+llvm_config.add_tool_substitutions(
+    [
+    ToolSubst(
+        "%lldb",
+        command=FindTool("lldb"),
+        extra_args=["--no-lldbinit", "-S", '"%s"' % lldb_init],
+        unresolved="fatal")],
+    [os.path.join(config.unpack_directory, "bin")],
+)
 llvm_config.config.substitutions.append(
     ("%unpack_directory", '"%s"' % config.unpack_directory)
 )
