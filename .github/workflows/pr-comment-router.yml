@@ -54,7 +54,11 @@ jobs:
                 repo: context.repo.repo,
                 username: context.payload.comment.user.login,
               });
-              authorized = ['triage', 'write', 'maintain', 'admin'].includes(permission.data.role_name);
+              const repositoryPermissions = permission.data.user?.permissions ?? {};
+              authorized = repositoryPermissions.triage ||
+                repositoryPermissions.push ||
+                repositoryPermissions.maintain ||
+                repositoryPermissions.admin;
             } catch (error) {
               core.info(`Unable to verify repository permission: ${error.message}`);
             }
