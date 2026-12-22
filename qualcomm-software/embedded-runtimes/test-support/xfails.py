@@ -223,7 +223,7 @@ def main():
                 "riscv32imaf_zve32f_zvfh_zba_zbb_ilp32f_nothreads",
                 "riscv64imaf_zic_zfa_lp64f"
             ],
-            description="Disable the tests for now while the issue is being fixed upstream (https://github.com/picolibc/picolibc/pull/1072).",
+            description="The fix is available upstream but is not in the picolibc version currently used. Remove these XFAILs when upgrading to a version that includes the fix (https://github.com/picolibc/picolibc/pull/1072).",
         ),
         XFail(
             name="picolibc v1.8.12 hello-raw",
