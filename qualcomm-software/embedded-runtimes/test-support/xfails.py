@@ -201,7 +201,7 @@ def main():
                 "riscv64gc_lp64_nopic",
                 "riscv64gc_zba_zbb_lp64_nopic"
             ],
-            description="Disable the tests for now while the issue is being fixed upstream (https://github.com/picolibc/picolibc/pull/1072).",
+            description="The fix is available upstream but is not in the picolibc version currently used. Remove these XFAILs when upgrading to a version that includes the fix (https://github.com/picolibc/picolibc/pull/1072).",
         ),
         XFail(
             name="picolibc rv32/64fp",
