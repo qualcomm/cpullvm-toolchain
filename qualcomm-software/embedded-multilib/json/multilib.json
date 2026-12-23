@@ -298,9 +298,9 @@
           "libraries_supported": "picolibc"
         },
         {
-            "variant": "riscv64imaf_zic_zfa_lp64f",
-            "json": "riscv64imaf_zic_zfa_lp64f.json",
-            "flags": "--target=riscv64-unknown-unknown-elf -march=rv64imafzibi0p1_zic64b_zicbom_zicbop_zicboz_ziccamoa_ziccif_ziccrse_zicfilp1p0_zicntr_zicond_zifencei_zihintntl_zihintpause_zihpm_zimop_za64rs_zawrs_zfa_zce_zcmop_zba_zbb_zbs_zkt -mabi=lp64f -fmultilib-flag=threads -fcf-protection=none"
+            "variant": "riscv64imaf_zic_zfa_lp64",
+            "json": "riscv64imaf_zic_zfa_lp64.json",
+            "flags": "--target=riscv64-unknown-unknown-elf -march=rv64imafzibi0p1_zic64b_zicbom_zicbop_zicboz_ziccamoa_ziccif_ziccrse_zicfilp1p0_zicntr_zicond_zifencei_zihintntl_zihintpause_zihpm_zimop_za64rs_zawrs_zfa_zce_zcmop_zba_zbb_zbs_zkt -mabi=lp64 -fmultilib-flag=threads -fcf-protection=none"
         },
         {
             "variant": "riscv64imc_lp64_nothreads_nopic",
