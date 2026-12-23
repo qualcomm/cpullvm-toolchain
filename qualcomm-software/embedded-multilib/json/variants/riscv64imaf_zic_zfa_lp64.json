@@ -2,8 +2,8 @@
     "args": {
         "common": {
             "TARGET_ARCH": "riscv64",
-            "VARIANT": "riscv64imaf_zic_zfa_lp64f",
-            "COMPILE_FLAGS": "-march=rv64imafzibi0p1_zic64b_zicbom_zicbop_zicboz_ziccamoa_ziccif_ziccrse_zicfilp1p0_zicntr_zicond_zifencei_zihintntl_zihintpause_zihpm_zimop_za64rs_zawrs_zfa_zce_zcmop_zba_zbb_zbs_zkt -menable-experimental-extensions -mabi=lp64f -fPIC -fcf-protection=none -mtune=sifive-7-series",
+            "VARIANT": "riscv64imaf_zic_zfa_lp64",
+            "COMPILE_FLAGS": "-march=rv64imafzibi0p1_zic64b_zicbom_zicbop_zicboz_ziccamoa_ziccif_ziccrse_zicfilp1p0_zicntr_zicond_zifencei_zihintntl_zihintpause_zihpm_zimop_za64rs_zawrs_zfa_zce_zcmop_zba_zbb_zbs_zkt -menable-experimental-extensions -mabi=lp64 -fPIC -fcf-protection=none -mtune=sifive-7-series",
             "ENABLE_EXCEPTIONS": "OFF",
             "ENABLE_RTTI": "OFF",
             "TEST_EXECUTOR": "qemu",
