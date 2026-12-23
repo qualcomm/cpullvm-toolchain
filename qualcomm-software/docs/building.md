@@ -43,6 +43,24 @@ mv "<path-to>/qemu-system-riscv32" "<path-to>/qemu-system-riscv32-xqci"
 
 Refer to the [Xqci json](https://github.com/qualcomm/cpullvm-toolchain/blob/qualcomm-software/qualcomm-software/embedded-multilib/json/variants/riscv32im_xqci_ilp32_nothreads_nopic.json) file for the flags that need to be passed to QEMU.
 
+The `riscv64imaf_zic_zfa_lp64` library-test variant requires a Zibi-enabled QEMU build. Clone and build the [QEMU Zibi change](https://github.com/qualcomm/qemu/pull/209), and ensure the binary is available as `qemu-system-riscv64-zibi` in your `PATH`:
+
+```
+git clone https://github.com/qualcomm/qemu.git qemu-pr209
+cd qemu-pr209
+git fetch origin pull/209/head
+git checkout FETCH_HEAD
+mkdir -p "<build-dir>"
+cd "<build-dir>"
+../configure --python="<path-to-python3>" --target-list=riscv64-softmmu --disable-werror --static --without-default-features --enable-tcg
+ninja -j"$(nproc)" qemu-system-riscv64
+
+# CPULLVM expects this executable name
+mv "<path-to>/qemu-system-riscv64" "<path-to>/qemu-system-riscv64-zibi"
+```
+
+Refer to the [SiFive S7 variant JSON](https://github.com/qualcomm/cpullvm-toolchain/blob/qualcomm-software/qualcomm-software/embedded-multilib/json/variants/riscv64imaf_zic_zfa_lp64.json) for the CPU flags passed to QEMU.
+
 ## Patching
 
 CPULLVM may contain patches with changes that are pending or unmerged in the upstream projects it uses.

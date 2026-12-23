@@ -131,7 +131,7 @@ def main():
                 "riscv64gc_zba_zbb_lp64d_nopic",
                 "riscv64gc_zba_zbb_lp64_nopic",
                 "riscv64imac_lp64_nopic",
-                "riscv64imaf_zic_zfa_lp64f",
+                "riscv64imaf_zic_zfa_lp64",
                 "riscv64imc_lp64_nothreads_nopic",
             ],
             description="picolibc semihost defines kill as a stub that calls _exit(128 + sig) "
@@ -221,7 +221,7 @@ def main():
                 "riscv32imafc_zba_zbb_ilp32f",
                 "riscv32imafc_zcb_zcmp_zba_zbb_ilp32f",
                 "riscv32imaf_zve32f_zvfh_zba_zbb_ilp32f_nothreads",
-                "riscv64imaf_zic_zfa_lp64f"
+                "riscv64imaf_zic_zfa_lp64"
             ],
             description="The fix is available upstream but is not in the picolibc version currently used. Remove these XFAILs when upgrading to a version that includes the fix (https://github.com/picolibc/picolibc/pull/1072).",
         ),
@@ -302,7 +302,7 @@ def main():
                 "riscv64gc_zba_zbb_lp64_nopic",
                 "riscv64gc_zba_zbb_lp64d_nopic",
                 "riscv64imac_lp64_nopic",
-                "riscv64imaf_zic_zfa_lp64f",
+                "riscv64imaf_zic_zfa_lp64",
             ],
             description="Long double is 128-bit on AArch64 and conversion between 128-bit "
                         "types and strings is broken. On RISC-V, picolibc does not support "
@@ -460,7 +460,7 @@ def main():
                 "riscv64gc_zba_zbb_lp64_nopic",
                 "riscv64gc_zba_zbb_lp64d_nopic",
                 "riscv64imac_lp64_nopic",
-                "riscv64imaf_zic_zfa_lp64f",
+                "riscv64imaf_zic_zfa_lp64",
             ],
             description="The string replace test exits with code 1 on riscv64 "
                 "bare-metal QEMU targets. The cause is unknown; riscv32 variants "
