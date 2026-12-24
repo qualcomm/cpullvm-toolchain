@@ -119,6 +119,7 @@ VARIANTS=(
   "rv32ima_zinx_xqci_ilp32"
   "rv64imac_lp64"
   "rv64gc_lp64d"
+  "rv64imaf_zic_zfa_lp64"
   "aarch64a"
   "aarch64a_pacret"
   "aarch64a_pacret_bti"
@@ -141,6 +142,7 @@ VARIANT_BUILD_FLAGS["rv32imaf_zve32f_zvfh_zba_zbb_ilp32f"]="--target=riscv32-unk
 VARIANT_BUILD_FLAGS["rv32ima_zinx_xqci_ilp32"]="--target=riscv32-unknown-linux-gnu -march=rv32ima_zawrs_zacas_zabha_zba_zbb_zbs_zca_zcb_zilsd_zclsd_zdinx_zfinx_zhinx_xqcia_xqciac_xqcibi_xqcibm_xqcicli_xqcicm_xqcics_xqcicsr_xqciint_xqciio_xqcilb_xqcili_xqcilia_xqcilo_xqcilsm_xqcisim_xqcisls_xqcisync_xqccmp_xqccmt0p1 -menable-experimental-extensions -mabi=ilp32"
 VARIANT_BUILD_FLAGS["rv64imac_lp64"]="--target=riscv64-unknown-linux-gnu -march=rv64imac -mabi=lp64"
 VARIANT_BUILD_FLAGS["rv64gc_lp64d"]="--target=riscv64-unknown-linux-gnu -march=rv64gc -mabi=lp64d"
+VARIANT_BUILD_FLAGS["rv64imaf_zic_zfa_lp64"]="--target=riscv64-unknown-linux-gnu -march=rv64imafzibi0p1_zic64b_zicbom_zicbop_zicboz_ziccamoa_ziccif_ziccrse_zicfilp1p0_zicntr_zicond_zifencei_zihintntl_zihintpause_zihpm_zimop_za64rs_zawrs_zfa_zce_zcmop_zba_zbb_zbs_zkt -menable-experimental-extensions -mabi=lp64"
 # Note that there's minor devations in the flags here--in the past, only musl
 # either was not built with -mcpu=cortex-a53 (aarch64) or was built with
 # ex: -mcpu=krait (arm). There was also some odd mixing of armv8.3 vs armv8.5
@@ -173,6 +175,7 @@ VARIANT_MUSL_CONFIGS["rv32imaf_zve32f_zvfh_zba_zbb_ilp32f"]=""
 VARIANT_MUSL_CONFIGS["rv32ima_zinx_xqci_ilp32"]=""
 VARIANT_MUSL_CONFIGS["rv64imac_lp64"]=""
 VARIANT_MUSL_CONFIGS["rv64gc_lp64d"]=""
+VARIANT_MUSL_CONFIGS["rv64imaf_zic_zfa_lp64"]=""
 VARIANT_MUSL_CONFIGS["aarch64a"]="--quic-aarch64-optmem"
 VARIANT_MUSL_CONFIGS["aarch64a_pacret"]="--quic-aarch64-optmem"
 VARIANT_MUSL_CONFIGS["aarch64a_pacret_bti"]="--quic-aarch64-optmem \
