@@ -3,9 +3,10 @@
         "common": {
             "TARGET_ARCH": "riscv32",
             "VARIANT": "riscv32imac_zba_zbb_ilp32",
-            "COMPILE_FLAGS": "-march=rv32imac_zba_zbb -mabi=ilp32 -fPIC -fcf-protection=none",
+            "COMPILE_FLAGS": "-march=rv32imac_zba_zbb -mabi=ilp32 -fcf-protection=none",
             "ENABLE_EXCEPTIONS": "OFF",
             "ENABLE_RTTI": "OFF",
+            "ENABLE_PIC": "ON",
             "TEST_EXECUTOR": "qemu",
             "QEMU_MACHINE": "virt",
             "QEMU_CPU": "rv32",
