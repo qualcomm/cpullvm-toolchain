@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed
 ### Security
 
+## [23.1.3]
+### Added
+- Added a new RISC-V 64bit variant suitable for Sifive S7 users (riscv64imaf_zic_zfa_lp64)
+
 ## [23.1.2]
 ### Added
 - Added the llvm-lib and llvm-dlltool tools to the toolchain distribution
