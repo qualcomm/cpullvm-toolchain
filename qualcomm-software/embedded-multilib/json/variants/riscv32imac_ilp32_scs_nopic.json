@@ -6,6 +6,7 @@
             "COMPILE_FLAGS": "-march=rv32imac -mabi=ilp32 -fsanitize=shadow-call-stack -fstack-protector-strong -fcf-protection=none",
             "ENABLE_EXCEPTIONS": "OFF",
             "ENABLE_RTTI": "OFF",
+            "ENABLE_PIC": "OFF",
             "TEST_EXECUTOR": "qemu",
             "QEMU_MACHINE": "virt",
             "QEMU_CPU": "rv32",
