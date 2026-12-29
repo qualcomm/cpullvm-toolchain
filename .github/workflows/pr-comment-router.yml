@@ -4,11 +4,6 @@ run-name: "PR workflow request #${{ github.event.issue.number }}"
 on:
   issue_comment:
     types: [created]
-  workflow_run:
-    workflows:
-      - Nightly Build and Test
-      - Nightly Release Build and Test
-    types: [completed]
 
 permissions:
   contents: read
@@ -121,7 +116,7 @@ jobs:
             }
 
             const statusComment = await reply([
-              `> \`/run ${command}\` is dispatching for merge commit ${ref} (PR head ${pullRequest.head.sha}).`,
+              `> \`/run ${command}\` is queued for merge commit ${ref} (PR head ${pullRequest.head.sha}).`,
               '>',
               `> The workflow definition will be loaded from \`${pullRequest.base.ref}\`.`,
             ].join('\n'));
@@ -155,30 +150,24 @@ jobs:
           PR_NUMBER: ${{ github.event.issue.number }}
         with:
           script: |
-            const command = `/run ${process.env.COMMAND}`;
-            const workflow = process.env.COMMAND === 'nightly'
-              ? 'nightly.yml'
-              : 'nightly-release.yml';
             const inputs = {
               ref: process.env.REF,
               pr_number: process.env.PR_NUMBER,
               status_comment_id: process.env.STATUS_COMMENT_ID,
+              enable_assertions: process.env.COMMAND === 'nightly' ? 'true' : 'false',
             };
-            if (process.env.COMMAND === 'nightly') {
-              inputs.enable_assertions = 'true';
-            }
 
             try {
               await github.rest.actions.createWorkflowDispatch({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                workflow_id: workflow,
+                workflow_id: 'pr-comment-nightly.yml',
                 ref: process.env.BASE_REF,
                 inputs,
               });
             } catch (error) {
               const body = [
-                `> \`${command}\` could not be dispatched from \`${process.env.BASE_REF}\`.`,
+                `> \`/run ${process.env.COMMAND}\` could not be dispatched from \`${process.env.BASE_REF}\`.`,
                 '',
                 `> ${error.message}`,
               ].join('\n');
@@ -193,100 +182,14 @@ jobs:
             }
 
             const body = [
-              `> \`${command}\` was dispatched from \`${process.env.BASE_REF}\` for merge commit ${process.env.REF} (PR head ${process.env.HEAD_SHA}).`,
+              `> \`/run ${process.env.COMMAND}\` is running from \`${process.env.BASE_REF}\` for merge commit ${process.env.REF} (PR head ${process.env.HEAD_SHA}).`,
               '>',
               `> Request: comment-${process.env.STATUS_COMMENT_ID}`,
-              '>',
-              `> [View workflow runs](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/workflows/${workflow})`,
             ].join('\n');
 
             await github.rest.issues.updateComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
               comment_id: Number(process.env.STATUS_COMMENT_ID),
-              body,
-            });
-
-  report:
-    if: >-
-      github.event_name == 'workflow_run' &&
-      github.event.workflow_run.event == 'workflow_dispatch' &&
-      github.event.workflow_run.status == 'completed' &&
-      github.event.workflow_run.repository.full_name == 'qualcomm/cpullvm-toolchain'
-    runs-on: ubuntu-24.04
-    permissions:
-      issues: write
-      pull-requests: read
-    steps:
-      - name: Update workflow request
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          script: |
-            const run = context.payload.workflow_run;
-            const match = run.display_title.match(
-              /^PR workflow (nightly|nightly-release) #(\d+) comment-(\d+)$/
-            );
-
-            if (!match) {
-              core.info('Not a PR comment workflow run.');
-              return;
-            }
-
-            const [, command, prNumber, commentId] = match;
-            const expectedWorkflow = command === 'nightly'
-              ? 'nightly.yml'
-              : 'nightly-release.yml';
-
-            if (run.path !== `.github/workflows/${expectedWorkflow}`) {
-              core.info('Workflow path does not match the requested command.');
-              return;
-            }
-
-            const pullRequest = (await github.rest.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: Number(prNumber),
-            })).data;
-
-            if (run.head_branch !== pullRequest.base.ref) {
-              core.info('Workflow branch does not match the PR target branch.');
-              return;
-            }
-
-            const comment = (await github.rest.issues.getComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              comment_id: Number(commentId),
-            })).data;
-
-            if (
-              comment.user.type !== 'Bot' ||
-              !comment.body.includes(`\`/run ${command}\``) ||
-              !comment.body.includes(`comment-${commentId}`)
-            ) {
-              core.info('Comment verification failed.');
-              return;
-            }
-
-            const status = run.conclusion === 'success'
-              ? 'passed'
-              : run.conclusion === 'cancelled'
-                ? 'was cancelled'
-                : run.conclusion === 'skipped'
-                  ? 'was skipped'
-                  : 'failed';
-            const body = [
-              `> \`/run ${command}\` ${status}.`,
-              '>',
-              `> Branch: \`${run.head_branch}\``,
-              `> [View workflow run](${run.html_url})`,
-              '>',
-              `> Request: comment-${commentId}`,
-            ].join('\n');
-
-            await github.rest.issues.updateComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              comment_id: Number(commentId),
               body,
             });

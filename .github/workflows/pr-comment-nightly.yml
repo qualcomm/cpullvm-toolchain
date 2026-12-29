@@ -1,0 +1,89 @@
+name: PR Comment Nightly
+run-name: "PR workflow #${{ inputs.pr_number }} comment-${{ inputs.status_comment_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to build'
+        required: true
+        type: string
+      pr_number:
+        description: 'Pull request number'
+        required: true
+        type: string
+      status_comment_id:
+        description: 'Status comment ID'
+        required: true
+        type: string
+      enable_assertions:
+        description: 'Enable LLVM assertions'
+        required: true
+        type: boolean
+
+jobs:
+  nightly:
+    uses: ./.github/workflows/nightly.yml
+    with:
+      ref: ${{ inputs.ref }}
+      enable_assertions: ${{ inputs.enable_assertions }}
+    concurrency:
+      group: pr-workflow-${{ inputs.pr_number }}-${{ inputs.enable_assertions && 'nightly' || 'nightly-release' }}
+      cancel-in-progress: true
+
+  report:
+    needs: nightly
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    env:
+      ENABLE_ASSERTIONS: ${{ inputs.enable_assertions }}
+      REF: ${{ inputs.ref }}
+      STATUS_COMMENT_ID: ${{ inputs.status_comment_id }}
+      NIGHTLY_RESULT: ${{ needs.nightly.result }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Update workflow request
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const command = process.env.ENABLE_ASSERTIONS === 'true'
+              ? 'nightly'
+              : 'nightly-release';
+            const status = process.env.NIGHTLY_RESULT === 'success'
+              ? 'passed'
+              : process.env.NIGHTLY_RESULT === 'cancelled'
+                ? 'was cancelled'
+                : process.env.NIGHTLY_RESULT === 'skipped'
+                  ? 'was skipped'
+                  : 'failed';
+            const comment = (await github.rest.issues.getComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: Number(process.env.STATUS_COMMENT_ID),
+            })).data;
+
+            if (
+              comment.user.type !== 'Bot' ||
+              !comment.body.includes(`\`/run ${command}\``) ||
+              !comment.body.includes(`comment-${process.env.STATUS_COMMENT_ID}`)
+            ) {
+              core.setFailed('Status comment verification failed.');
+              return;
+            }
+
+            const body = [
+              `> \`/run ${command}\` ${status} for merge commit ${process.env.REF}.`,
+              '>',
+              `> [View workflow run](${process.env.RUN_URL})`,
+              '>',
+              `> Request: comment-${process.env.STATUS_COMMENT_ID}`,
+            ].join('\n');
+
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: Number(process.env.STATUS_COMMENT_ID),
+              body,
+            });
