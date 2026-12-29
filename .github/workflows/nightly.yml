@@ -32,6 +32,9 @@ on:
         description: 'Enable LLVM assertions'
         type: boolean
         default: true
+  push:
+    branches:
+      - release/23.x
   pull_request:
     paths:
       - '.github/workflows/nightly.yml'

@@ -8,6 +8,9 @@ name: Nightly Release Build and Test
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - release/23.x
   pull_request:
     paths:
       - '.github/workflows/nightly.yml'
