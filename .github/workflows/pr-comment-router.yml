@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       issues: write
-      pull-requests: write
+      pull-requests: read
     outputs:
       command: ${{ steps.request.outputs.command }}
       ref: ${{ steps.request.outputs.ref }}
@@ -134,7 +134,6 @@ jobs:
     permissions:
       actions: write
       issues: write
-      pull-requests: write
     concurrency:
       group: pr-workflow-${{ github.event.issue.number }}-${{ needs.validate.outputs.command }}
       cancel-in-progress: true
