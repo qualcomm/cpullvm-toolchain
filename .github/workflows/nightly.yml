@@ -18,12 +18,21 @@
 # x86_64 platforms are built and tested separately.
 
 name: Nightly Build and Test
+run-name: ${{ inputs.pr_number && format('PR workflow nightly #{0} comment-{1}', inputs.pr_number, inputs.status_comment_id) || 'Nightly Build and Test' }}
 
 on:
   workflow_dispatch:
     inputs:
       ref:
         description: 'Git ref to build'
+        type: string
+        default: ''
+      pr_number:
+        description: 'Pull request number for a comment-triggered run'
+        type: string
+        default: ''
+      status_comment_id:
+        description: 'Status comment ID for a comment-triggered run'
         type: string
         default: ''
       enable_assertions:
@@ -34,6 +43,14 @@ on:
     inputs:
       ref:
         description: 'Git ref to build'
+        type: string
+        default: ''
+      pr_number:
+        description: 'Pull request number for a comment-triggered run'
+        type: string
+        default: ''
+      status_comment_id:
+        description: 'Status comment ID for a comment-triggered run'
         type: string
         default: ''
       enable_assertions:
@@ -49,9 +66,10 @@ on:
 permissions:
   contents: read
 
-# Cancel in-progress runs for `pull_request` events only.
+# Comment-triggered runs replace prior runs for the same PR; other runs keep
+# their existing per-run concurrency behavior.
 concurrency:
-  group: ${{ github.workflow }}-nightly-${{ github.head_ref || github.run_id }}-${{ github.ref }}
+  group: ${{ inputs.pr_number && format('pr-workflow-{0}-nightly', inputs.pr_number) || format('{0}-nightly-{1}-{2}', github.workflow, github.head_ref || github.run_id, github.ref) }}
   cancel-in-progress: true
 
 env:

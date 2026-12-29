@@ -5,12 +5,23 @@
 # (Release mode) by passing enable_assertions: false.
 
 name: Nightly Release Build and Test
+run-name: ${{ inputs.pr_number && format('PR workflow nightly-release #{0} comment-{1}', inputs.pr_number, inputs.status_comment_id) || 'Nightly Release Build and Test' }}
 
 on:
   workflow_dispatch:
     inputs:
       ref:
         description: 'Git ref to build'
+        required: false
+        type: string
+        default: ''
+      pr_number:
+        description: 'Pull request number for a comment-triggered run'
+        required: false
+        type: string
+        default: ''
+      status_comment_id:
+        description: 'Status comment ID for a comment-triggered run'
         required: false
         type: string
         default: ''
@@ -21,6 +32,16 @@ on:
         required: false
         type: string
         default: ''
+      pr_number:
+        description: 'Pull request number for a comment-triggered run'
+        required: false
+        type: string
+        default: ''
+      status_comment_id:
+        description: 'Status comment ID for a comment-triggered run'
+        required: false
+        type: string
+        default: ''
   pull_request:
     paths:
       - '.github/workflows/nightly-release.yml'
@@ -28,9 +49,10 @@ on:
 permissions:
   contents: read
 
-# Cancel in-progress runs for `pull_request` events only.
+# Comment-triggered runs replace prior runs for the same PR; other runs keep
+# their existing per-run concurrency behavior.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}-${{ github.ref }}
+  group: ${{ inputs.pr_number && format('pr-workflow-{0}-nightly-release', inputs.pr_number) || format('{0}-{1}-{2}', github.workflow, github.head_ref || github.run_id, github.ref) }}
   cancel-in-progress: true
 
 jobs:
@@ -41,3 +63,5 @@ jobs:
     with:
       enable_assertions: false
       ref: ${{ inputs.ref }}
+      pr_number: ${{ inputs.pr_number }}
+      status_comment_id: ${{ inputs.status_comment_id }}
