@@ -144,9 +144,8 @@ jobs:
             }
 
             const statusComment = await reply([
-              `> \`/run ${command}\` is queued for merge commit ${ref} (PR head ${pullRequest.head.sha}).`,
-              '>',
-              `> The workflow definition will be loaded from \`${pullRequest.base.ref}\`.`,
+              `> \`/run ${command}\` queued for \`${ref.slice(0, 7)}\` (PR \`${pullRequest.head.sha.slice(0, 7)}\`) from \`${pullRequest.base.ref}\`.`,
+              `> [View workflow run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
               requestMarker,
             ].join('\n'));
 
