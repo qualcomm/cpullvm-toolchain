@@ -51,6 +51,7 @@ jobs:
             const command = process.env.ENABLE_ASSERTIONS === 'true'
               ? 'nightly'
               : 'nightly-release';
+            const requestMarker = `<!-- cpullvm-pr-workflow: ${command} -->`;
             const status = process.env.NIGHTLY_RESULT === 'success'
               ? 'passed'
               : process.env.NIGHTLY_RESULT === 'cancelled'
@@ -67,7 +68,7 @@ jobs:
             if (
               comment.user.type !== 'Bot' ||
               !comment.body.includes(`\`/run ${command}\``) ||
-              !comment.body.includes(`comment-${process.env.STATUS_COMMENT_ID}`)
+              !comment.body.includes(requestMarker)
             ) {
               core.setFailed('Status comment verification failed.');
               return;
@@ -77,8 +78,7 @@ jobs:
               `> \`/run ${command}\` ${status} for merge commit ${process.env.REF}.`,
               '>',
               `> [View workflow run](${process.env.RUN_URL})`,
-              '>',
-              `> Request: comment-${process.env.STATUS_COMMENT_ID}`,
+              requestMarker,
             ].join('\n');
 
             await github.rest.issues.updateComment({

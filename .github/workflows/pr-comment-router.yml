@@ -115,10 +115,39 @@ jobs:
               return;
             }
 
+            const requestMarker = `<!-- cpullvm-pr-workflow: ${command} -->`;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            for (const previous of comments) {
+              const isPending = previous.body.includes('is queued for merge commit') ||
+                previous.body.includes('is running from');
+              if (
+                previous.user.type === 'Bot' &&
+                previous.body.includes(requestMarker) &&
+                isPending
+              ) {
+                await github.rest.issues.updateComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  comment_id: previous.id,
+                  body: [
+                    previous.body,
+                    '>',
+                    `> \`/run ${command}\` was superseded by a newer request.`,
+                  ].join('\n'),
+                });
+              }
+            }
+
             const statusComment = await reply([
               `> \`/run ${command}\` is queued for merge commit ${ref} (PR head ${pullRequest.head.sha}).`,
               '>',
               `> The workflow definition will be loaded from \`${pullRequest.base.ref}\`.`,
+              requestMarker,
             ].join('\n'));
 
             core.setOutput('command', command);
@@ -182,8 +211,7 @@ jobs:
 
             const body = [
               `> \`/run ${process.env.COMMAND}\` is running from \`${process.env.BASE_REF}\` for merge commit ${process.env.REF} (PR head ${process.env.HEAD_SHA}).`,
-              '>',
-              `> Request: comment-${process.env.STATUS_COMMENT_ID}`,
+              `<!-- cpullvm-pr-workflow: ${process.env.COMMAND} -->`,
             ].join('\n');
 
             await github.rest.issues.updateComment({
