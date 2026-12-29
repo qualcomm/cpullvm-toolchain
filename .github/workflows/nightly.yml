@@ -34,7 +34,7 @@ on:
         default: true
   push:
     branches:
-      - release/23.x
+      - release/qualcomm-software/23.x
   pull_request:
     paths:
       - '.github/workflows/nightly.yml'
