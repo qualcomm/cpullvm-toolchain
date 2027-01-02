@@ -1,0 +1,27 @@
+From 51252a55806fea3d18212c051435be18c5f1bdbe Mon Sep 17 00:00:00 2001
+From: Sudharsan Veeravalli <svs@qti.qualcomm.com>
+Date: Sat, 2 Jan 2027 16:57:21 +0530
+Subject: [PATCH] Fix failures
+
+Signed-off-by: Sudharsan Veeravalli <svs@qti.qualcomm.com>
+---
+ Plugins/AdvancedLTO/test/lit.cfg | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/Plugins/AdvancedLTO/test/lit.cfg b/Plugins/AdvancedLTO/test/lit.cfg
+index d5b56c75..6b8e1438 100644
+--- a/Plugins/AdvancedLTO/test/lit.cfg
++++ b/Plugins/AdvancedLTO/test/lit.cfg
+@@ -4,7 +4,8 @@ from pathlib import Path
+ 
+ lit_config.load_config(config, lit_config.params["eld_lit_site_cfg"])
+ config.test_source_root = str(Path(__file__).resolve().parent)
+-config.test_exec_root = str(Path(config.test_exec_root) / "Plugins" / "AdvancedLTO")
++site_config = Path(lit_config.params["eld_lit_site_cfg"])
++config.test_exec_root = str(site_config.parent / "Plugins" / "AdvancedLTO")
+ 
+ if config.test_target == "X86_32":
+     config.unsupported = True
+-- 
+2.34.1
+
