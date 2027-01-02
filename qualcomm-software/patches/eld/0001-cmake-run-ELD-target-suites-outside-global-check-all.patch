@@ -1,0 +1,33 @@
+From b780093caceaf4a716f8df1bd841dc7534482511 Mon Sep 17 00:00:00 2001
+From: Sudharsan Veeravalli <svs@qti.qualcomm.com>
+Date: Sat, 2 Jan 2027 09:32:21 +0530
+Subject: [PATCH] cmake: run ELD target suites outside global check-all
+
+Each ELD architecture/configuration suite includes the common plugin test
+directories. When registered in LLVM's global check-all umbrella, these
+directories are appended once per configuration to one llvm-lit invocation.
+Lit can then run the same plugin test concurrently with the same temporary
+directory, causing one instance to remove another's %t directory.
+
+Keep the target-specific suites out of the global umbrella. CPULLVM's
+top-level check-all already depends on check-eld, which runs the dedicated
+target wrappers and retains complete ELD coverage without duplicate tests.
+---
+ cmake/modules/LITModules.cmake | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/cmake/modules/LITModules.cmake b/cmake/modules/LITModules.cmake
+index 8f03fbad..95da44c4 100644
+--- a/cmake/modules/LITModules.cmake
++++ b/cmake/modules/LITModules.cmake
+@@ -85,6 +85,7 @@ function(add_external_eld_lit TARGET_NAME ARCH OPTION OPTIONNAME)
+     "Running the Linker regression tests ${ADDITIONAL_TESTMSG} for option: ${OPTION} arch: ${ARCH}"
+     ${CMAKE_CURRENT_BINARY_DIR}/${ARCH}-${OPTIONNAME}-config
+     ${ELD_PLUGIN_TEST_DIRS}
++    EXCLUDE_FROM_CHECK_ALL
+     PARAMS ${ELD_PLUGIN_LIT_PARAMS}
+     DEPENDS
+     ${ELD_TEST_DEPENDS}
+-- 
+2.34.1
+
