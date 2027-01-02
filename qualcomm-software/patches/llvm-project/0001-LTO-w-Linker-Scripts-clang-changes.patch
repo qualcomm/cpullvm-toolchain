@@ -1,0 +1,124 @@
+From 8ce0a876f54a6b509818e0590098e65f449336db Mon Sep 17 00:00:00 2001
+From: Sudharsan Veeravalli <svs@qti.qualcomm.com>
+Date: Fri, 18 Dec 2026 08:28:57 +0530
+Subject: [PATCH] LTO w/Linker Scripts, clang changes
+
+---
+ clang/include/clang/Basic/CodeGenOptions.def | 3 +++
+ clang/include/clang/Options/Options.td       | 7 +++++++
+ clang/lib/CodeGen/BackendUtil.cpp            | 6 ++++++
+ clang/lib/Driver/ToolChains/Clang.cpp        | 3 +++
+ clang/lib/Driver/ToolChains/CommonArgs.cpp   | 4 ++++
+ clang/test/CodeGen/lto-linker-scripts.c      | 4 ++++
+ clang/test/Driver/lto.c                      | 5 +++++
+ 7 files changed, 32 insertions(+)
+ create mode 100644 clang/test/CodeGen/lto-linker-scripts.c
+
+diff --git a/clang/include/clang/Basic/CodeGenOptions.def b/clang/include/clang/Basic/CodeGenOptions.def
+index d825aa1e7bb1..6132be9d7e30 100644
+--- a/clang/include/clang/Basic/CodeGenOptions.def
++++ b/clang/include/clang/Basic/CodeGenOptions.def
+@@ -553,6 +553,9 @@ CODEGENOPT(ModuleLocalHints, 1, 1, Benign)
+ /// Controlls the emission of function name in PPA1 on z/OS.
+ CODEGENOPT(ZOSPPA1Name, 1, 1, Benign)
+ 
++/// Emit section annotations in bitcode files for LTO.
++CODEGENOPT(LTOLinkerScripts, 1, 0, Benign)
++
+ /// FIXME: Make DebugOptions its own top-level .def file.
+ #include "DebugOptions.def"
+ 
+diff --git a/clang/include/clang/Options/Options.td b/clang/include/clang/Options/Options.td
+index 466dbb5c4c83..421dbcfcd016 100644
+--- a/clang/include/clang/Options/Options.td
++++ b/clang/include/clang/Options/Options.td
+@@ -10421,3 +10421,10 @@ def wasm_opt : Flag<["--"], "wasm-opt">,
+   Group<m_Group>,
+   HelpText<"Enable the wasm-opt optimizer (default)">,
+   MarshallingInfoNegativeFlag<LangOpts<"NoWasmOpt">>;
++
++defm lto_linker_scripts : BoolFOption<"lto-linker-scripts",
++  CodeGenOpts<"LTOLinkerScripts">, DefaultFalse,
++  PosFlag<SetTrue, [], [ClangOption, CC1Option],
++          "Emit bitcode annotations to preserve linker script semantics "
++          "during LTO.">,
++  NegFlag<SetFalse, [], [ClangOption]>>;
+diff --git a/clang/lib/CodeGen/BackendUtil.cpp b/clang/lib/CodeGen/BackendUtil.cpp
+index 61535392b763..5fa60debacf4 100644
+--- a/clang/lib/CodeGen/BackendUtil.cpp
++++ b/clang/lib/CodeGen/BackendUtil.cpp
+@@ -27,6 +27,7 @@
+ #include "llvm/Bitcode/BitcodeReader.h"
+ #include "llvm/Bitcode/BitcodeWriter.h"
+ #include "llvm/Bitcode/BitcodeWriterPass.h"
++#include "llvm/CodeGen/AssignSectionsToGlobals.h"
+ #include "llvm/CodeGen/MachineModuleInfo.h"
+ #include "llvm/CodeGen/TargetSubtargetInfo.h"
+ #include "llvm/Config/llvm-config.h"
+@@ -1170,6 +1171,11 @@ void EmitAssemblyHelper::RunOptimizationPipeline(
+   if (!actionRequiresCodeGen(Action) && CodeGenOpts.VerifyModule)
+     MPM.addPass(VerifierPass());
+ 
++  if ((Action == Backend_EmitBC || Action == Backend_EmitLL) &&
++      CodeGenOpts.LTOLinkerScripts && TM) {
++    MPM.addPass(AssignSectionsToGlobalsPass(TM.get()));
++  }
++
+   if (Action == Backend_EmitBC || Action == Backend_EmitLL ||
+       CodeGenOpts.FatLTO) {
+     if (CodeGenOpts.PrepareForThinLTO && !CodeGenOpts.DisableLLVMPasses) {
+diff --git a/clang/lib/Driver/ToolChains/Clang.cpp b/clang/lib/Driver/ToolChains/Clang.cpp
+index 2d8f1e71cc58..7500c983b19c 100644
+--- a/clang/lib/Driver/ToolChains/Clang.cpp
++++ b/clang/lib/Driver/ToolChains/Clang.cpp
+@@ -6822,6 +6822,9 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
+   Args.AddLastArg(CmdArgs, options::OPT_fconvergent_functions,
+                   options::OPT_fno_convergent_functions);
+ 
++  Args.addOptInFlag(CmdArgs, options::OPT_flto_linker_scripts,
++                    options::OPT_fno_lto_linker_scripts);
++
+   // NVPTX doesn't support PGO or coverage
+   if (!Triple.isNVPTX())
+     addPGOAndCoverageFlags(TC, C, JA, Output, Args, SanitizeArgs, CmdArgs);
+diff --git a/clang/lib/Driver/ToolChains/CommonArgs.cpp b/clang/lib/Driver/ToolChains/CommonArgs.cpp
+index b05e9ce494e7..9c21a189773d 100644
+--- a/clang/lib/Driver/ToolChains/CommonArgs.cpp
++++ b/clang/lib/Driver/ToolChains/CommonArgs.cpp
+@@ -1128,6 +1128,10 @@ void tools::addLTOOptions(const ToolChain &ToolChain, const ArgList &Args,
+     }
+   }
+ 
++  if (Args.hasFlag(options::OPT_flto_linker_scripts,
++                   options::OPT_fno_lto_linker_scripts, false))
++    CmdArgs.push_back("--lto-linker-scripts");
++
+   const char *PluginOptPrefix = IsOSAIX ? "-bplugin_opt:" : "-plugin-opt=";
+   const char *ExtraDash = IsOSAIX ? "-" : "";
+   const char *ParallelismOpt = IsOSAIX ? "-threads=" : "jobs=";
+diff --git a/clang/test/CodeGen/lto-linker-scripts.c b/clang/test/CodeGen/lto-linker-scripts.c
+new file mode 100644
+index 000000000000..52ded692d071
+--- /dev/null
++++ b/clang/test/CodeGen/lto-linker-scripts.c
+@@ -0,0 +1,4 @@
++// RUN: %clang_cc1 -flto-linker-scripts -triple aarch64-linux-gnu -emit-llvm < %s | FileCheck %s
++// REQUIRES: aarch64-registered-target
++// CHECK: @x = global i32 0, section ".bss"
++int x;
+diff --git a/clang/test/Driver/lto.c b/clang/test/Driver/lto.c
+index 9575f4a5932b..1f295a399f7f 100644
+--- a/clang/test/Driver/lto.c
++++ b/clang/test/Driver/lto.c
+@@ -139,3 +139,8 @@
+ // RUN: FileCheck --check-prefix=CHECK-TIME-REPORT < %t %s
+ //
+ // CHECK-TIME-REPORT: "-plugin-opt=-time-passes"
++
++// RUN: %clang --target=x86_64-unknown-linux-gnu --sysroot=%S/Inputs/basic_cross_linux_tree %s \
++// RUN:   -fuse-ld=lld -flto -flto-linker-scripts -### 2>&1 | \
++// RUN:   FileCheck --check-prefix=LTO-LINKER-SCRIPTS %s
++// LTO-LINKER-SCRIPTS: "--lto-linker-scripts"
+-- 
+2.34.1
+
